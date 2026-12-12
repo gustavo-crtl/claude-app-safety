@@ -6,13 +6,30 @@ Silent flaws that put AI-built apps at risk, and how to fix them.
 
 `app-safety` is a Claude Code plugin that reads **your own local project** and checks 14 security flaws that do not show up in normal use: an API key in the browser, an open database, a payment webhook anyone can fake, a price the customer can change, and more. Each finding comes with the file and line, the risk in plain language, and the fix.
 
-**Status: in development (v0.1).** Done so far: the project inventory (the evidence the skill will judge) with tests, and the first vulnerable example. The `/safety` skill itself is not written yet.
+**Status: in development (v0.1).** The skill, the 14 checks, the three reviewer agents and the inventory script work; only the Next.js + Supabase example is measured so far.
+
+## Install
+
+```text
+/plugin marketplace add gustavo-crtl/claude-app-safety
+/plugin install app-safety@claude-app-safety
+```
+
+Then, inside your project:
+
+```text
+/app-safety:safety
+```
+
+Plugin skills are namespaced: typing `/safety` alone does not load this skill.
+The report is saved to `.safety/YYYY-MM-DD-safety.md`; the skill asks before
+adding `.safety/` to your `.gitignore`. Requires Node 18 or newer.
 
 ## Supported stacks
 
 Next.js, React (Vite or Create React App), Express, Supabase, Firebase, Astro and Python (FastAPI). Monorepos get one entry per package. Other stacks fall back to a generic mode.
 
-## What the inventory does
+## What the inventory script does
 
 ```bash
 node plugins/app-safety/scripts/safety.mjs inventory --root path/to/your/app --out path/to/your/app/.safety/inventory.json
@@ -40,6 +57,13 @@ npm test   # node:test, no dependencies
 ```
 
 `examples/` holds apps with flaws **on purpose**, each with an `expected.json` answer key. Never deploy them.
+
+To measure the skill on an example, copy it to a folder outside this repository
+(without `expected.json` and `README.md`), run `/app-safety:safety` there, then:
+
+```bash
+node tests/eval/compare.mjs <copy>/.safety/YYYY-MM-DD-safety.json examples/<name>/expected.json
+```
 
 ## Português
 

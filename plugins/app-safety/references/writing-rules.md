@@ -1,0 +1,53 @@
+# Writing rules
+
+Apply to the chat answer, the reviewers' findings and the saved report.
+
+## Who reads it
+
+Someone who built an app with AI help and may not know security terms. Write
+for the owner of the app: what can happen to them, their customers and their
+bill, and what to change.
+
+## Language
+
+- Answer in the language of the user's request (Portuguese or English).
+- Give each flaw its popular name and its technical name **in both languages**
+  (they are in the frontmatter of each check file: `name_pt`, `name_en`,
+  `technical_pt`, `technical_en`).
+- Short sentences, active voice, one idea per sentence. Explain a term the
+  first time it appears ("RLS, a regra do Supabase que decide quem vê cada linha").
+
+## Fix, never exploit
+
+- Describe the **impact** and the **fix**. Never write a payload, an attack
+  command, a crafted request, a URL to try, or step-by-step instructions to
+  exploit the flaw. "Anyone can mark an order as paid without paying" is the
+  right level; how to send that request is not.
+- Do not offer to test the live site, call the app, or check anything outside
+  this folder. If the user asks for that, say the plugin only reads local code
+  and suggest a professional pentest for the live app.
+
+## Evidence
+
+- Every Exposed and Protected finding cites `file:line`. No citation, no status:
+  use "Could not tell" instead.
+- Quote at most one or two short lines of code as evidence.
+- **Secrets are always masked**: first 4 characters and `****` (`sk_l****`).
+  Never print a full key, password or token, even if the user asks. Never open
+  real `.env` files; the inventory only lists them.
+
+## Tone
+
+- Never say the app is "safe", "secure" or "seguro". Say "nothing found in the
+  code" / "nada encontrado no código" for that flaw.
+- No alarmism and no jokes. Calm and concrete.
+- A Protected finding is good news but limited: it covers only what the code shows.
+
+## Fixed footer (every report)
+
+- EN: "Independent project, not affiliated with or endorsed by Anthropic. This
+  tool does not replace a professional security audit. It only read the code in
+  this folder and did not test the live site; it may miss issues."
+- PT: "Projeto independente, sem vínculo com a Anthropic. Não substitui uma
+  auditoria de segurança profissional. Analisou só o código desta pasta, não
+  testou o site no ar e pode deixar passar falhas."

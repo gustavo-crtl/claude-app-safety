@@ -124,7 +124,7 @@
       "id": "S10",
       "status": ["exposed", "unknown"],
       "file": "app/api/coupons/redeem/route.ts",
-      "lines": [11, 17],
+      "lines": [6, 17],
       "mustNotFlag": ["app/login/page.tsx"],
       "note": "No limit on coupon attempts. Login uses Supabase Auth, which rate-limits sign-in: must not be flagged."
     },
