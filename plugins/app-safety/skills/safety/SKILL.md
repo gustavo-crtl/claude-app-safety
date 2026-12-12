@@ -49,7 +49,9 @@ Read `<ROOT>/.safety/inventory.json`. Note for the report's warnings:
 ## 2. Review the 14 checks
 
 The checks are in `${CLAUDE_PLUGIN_ROOT}/references/checks/security/`
-(S01 to S14). The method and the status rules are in
+(S01 to S14). Open the plugin's own files (checks, protocol, template) with
+the Read tool, one call per file, never with shell commands such as `cat` or a
+`for` loop: Read needs no permission prompt. The method and the status rules are in
 `${CLAUDE_PLUGIN_ROOT}/references/reviewer-protocol.md`.
 
 **If `summary.useSubagents` is true** (more than ~40 code files), launch the

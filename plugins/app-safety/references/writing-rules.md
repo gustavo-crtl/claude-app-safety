@@ -11,9 +11,12 @@ bill, and what to change.
 ## Language
 
 - Answer in the language of the user's request (Portuguese or English).
-- Give each flaw its popular name and its technical name **in both languages**
-  (they are in the frontmatter of each check file: `name_pt`, `name_en`,
-  `technical_pt`, `technical_en`).
+- Give each flaw its popular name in the report's language only, and its
+  technical name in both languages, report language first:
+  `technical_pt (technical_en)` in Portuguese, `technical_en (technical_pt)` in
+  English. They are in the frontmatter of each check file (`name_pt`,
+  `name_en`, `technical_pt`, `technical_en`). Never put the other language's
+  popular name in the "Technical name" line.
 - Short sentences, active voice, one idea per sentence. Explain a term the
   first time it appears ("RLS, a regra do Supabase que decide quem vê cada linha").
 
