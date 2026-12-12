@@ -29,6 +29,11 @@ A route that checks a secret guessable value (password, code, coupon, invite)
 or that spends money per call has no limit per IP or per account and no attempt
 counter. **High** for 4–6 digit codes. Cite the route.
 
+A paid AI call made straight from the browser (no route of its own) counts too:
+any visitor can repeat it in a loop on your bill. Mark S10 **exposed** for it
+and cite the call, even though S03 also reports the leaked key. A sign-in
+handled by an auth provider does not make the AI call protected.
+
 ## Protected when
 
 A rate limiter is applied to the route (cite it), the code is invalidated after
@@ -54,3 +59,5 @@ No login of its own, no codes, no coupons and no paid per-call routes.
 ## Do not confuse with
 
 - S07 (many simultaneous uses of one valid coupon): S10 is about guessing valid ones.
+- S03 (key in the browser): S03 is the leaked key, S10 is the missing limit on
+  the paid call. A client-side AI call without a limit fails both; report both.
