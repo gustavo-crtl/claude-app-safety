@@ -4,7 +4,7 @@
 const ENV_FILE = /^\.env(\..+)?$|\.env$/;
 const EXAMPLE_ENV_FILE = /(example|sample|template|dist|defaults)/i;
 
-const SECRET_NAME = /(SECRET|SERVICE_ROLE|PRIVATE|API_?KEY|ACCESS_?KEY|TOKEN|PASSWORD|PASSWD|CREDENTIAL|DATABASE_URL|DB_URL|CONNECTION_STRING|MONGO(DB)?_URI|POSTGRES(QL)?_URL)/i;
+const SECRET_NAME = /(SECRET|SERVICE_ROLE|PRIVATE|API_?KEY|_KEY$|^KEY$|ACCESS_?KEY|TOKEN|PASSWORD|PASSWD|CREDENTIAL|DATABASE_URL|DB_URL|CONNECTION_STRING|MONGO(DB)?_URI|POSTGRES(QL)?_URL)/i;
 
 // Names that look like secrets but are public by design (the risk, when there
 // is one, lives in the database rules: flaw 14, not flaw 3).

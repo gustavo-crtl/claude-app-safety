@@ -37,13 +37,13 @@ function tagsFor(path) {
   return Object.entries(TAGS).filter(([, pattern]) => pattern.test(path)).map(([tag]) => tag);
 }
 
-function signalsIn(source, patterns) {
+function signalsIn(source, patterns, limit = 8) {
   const lines = source.split(/\r?\n/);
   const found = [];
   lines.forEach((text, index) => {
     if (patterns.some((pattern) => pattern.test(text))) found.push({ line: index + 1, text: lineText(source, index + 1, 120) });
   });
-  return found.slice(0, 8);
+  return found.slice(0, limit);
 }
 
 function relativeToPackage(file, pkg) {
@@ -223,6 +223,7 @@ function expressRoutes(file, source) {
 function expressAppLevel(file, source) {
   const lineOf = lineFinder(source);
   const globalMiddlewares = [];
+  const routerMiddlewares = [];
   const mounts = [];
   for (const { match, line } of matchesWithLines(source, /\b([\w$]+)\.use\(\s*([^;]{0,200}?)\)\s*;?\s*$/gm, lineOf)) {
     if (!EXPRESS_RECEIVER.test(match[1])) continue;
@@ -233,10 +234,12 @@ function expressAppLevel(file, source) {
       const required = prefix[2].match(/require\(\s*["'`]([^"'`]+)["'`]/);
       mounts.push({ prefix: prefix[1], names, line, ...(required ? { specifier: required[1] } : {}) });
     } else {
-      for (const name of middlewareNamesFrom(args)) globalMiddlewares.push({ name, line, file });
+      // app.use(fn) guards the whole app; router.use(fn) only the routes of this router.
+      const target = /^(app|server)$/.test(match[1]) ? globalMiddlewares : routerMiddlewares;
+      for (const name of middlewareNamesFrom(args)) target.push({ name, line, file });
     }
   }
-  return { globalMiddlewares, mounts };
+  return { globalMiddlewares, routerMiddlewares, mounts };
 }
 
 function fastapiRoutes(file, source) {
@@ -245,15 +248,22 @@ function fastapiRoutes(file, source) {
   const prefixes = new Map();
   for (const match of source.matchAll(/([\w]+)\s*=\s*APIRouter\(([^)]*)\)/g)) {
     const prefix = match[2].match(/prefix\s*=\s*["']([^"']*)["']/);
-    prefixes.set(match[1], { prefix: prefix ? prefix[1] : "", dependencies: [...match[2].matchAll(/Depends\(\s*([\w.]+)/g)].map((m) => m[1]) });
+    prefixes.set(match[1], {
+      prefix: prefix ? prefix[1] : "",
+      dependencies: [...match[2].matchAll(/Depends\(\s*([\w.]+)/g)].map((m) => m[1]),
+      line: lineOf(match.index),
+    });
   }
   const routes = [];
   for (const { match, line } of matchesWithLines(source, /^[ 	]*@([\w]+)\.(get|post|put|patch|delete|api_route)\(\s*["']([^"']*)["']([^\n]*)/gm, lineOf)) {
     const router = prefixes.get(match[1]) || { prefix: "", dependencies: [] };
     // The function signature follows the decorator; Depends() there is the guard.
     let signature = "";
+    const signalLines = [line];
+    if (router.line) signalLines.push(router.line);
     for (let i = line; i < Math.min(lines.length, line + 15); i += 1) {
       signature += `${lines[i]}\n`;
+      signalLines.push(i + 1);
       if (/\)\s*(->[^:]*)?:\s*$/.test(lines[i])) break;
     }
     const dependencies = [
@@ -268,6 +278,7 @@ function fastapiRoutes(file, source) {
       file,
       line,
       dependencies,
+      signalLines,
     });
   }
   return routes;
@@ -320,8 +331,11 @@ export function collectRoutes(classified, packages, stacks, readSource) {
     }
     if (stackIds.includes("astro")) found.push(...astroRoutes(file, relative, source));
     if (stackIds.includes("express")) {
-      found.push(...expressRoutes(file, source));
       const appLevel = expressAppLevel(file, source);
+      for (const route of expressRoutes(file, source)) {
+        route.routerMiddlewares = appLevel.routerMiddlewares.filter((entry) => entry.line < route.line).map((entry) => entry.name);
+        found.push(route);
+      }
       expressGlobal.push(...appLevel.globalMiddlewares);
       // app.use("/orders", ordersRouter): find the file the router came from.
       const imports = readNamedImports(source);
@@ -343,9 +357,14 @@ export function collectRoutes(classified, packages, stacks, readSource) {
     if (side === "server" || side === "both") found.push(...serverActions(file, source));
 
     if (found.length) {
-      const authSignals = signalsIn(source, AUTH_SIGNALS);
-      const roleSignals = signalsIn(source, ROLE_SIGNALS);
-      for (const route of found) routes.push({ ...route, root: pkg.root, authSignals, roleSignals });
+      const authSignals = signalsIn(source, AUTH_SIGNALS, Infinity);
+      const roleSignals = signalsIn(source, ROLE_SIGNALS, Infinity);
+      for (const { signalLines, ...route } of found) {
+        // FastAPI guards sit on the router, the decorator or the signature: a Depends() in
+        // another function of the same file says nothing about this route.
+        const own = (signals) => (signalLines ? signals.filter((signal) => signalLines.includes(signal.line)) : signals).slice(0, 8);
+        routes.push({ ...route, root: pkg.root, authSignals: own(authSignals), roleSignals: own(roleSignals) });
+      }
     }
   }
 

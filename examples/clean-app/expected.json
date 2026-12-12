@@ -1,0 +1,125 @@
+{
+  "$comment": "Right answer for this example. 'inventory' is checked by the script tests (node:test). 'findings' is checked by the skill evaluation: 'status' lists the accepted statuses, 'mustNotFlag' lists files that must never be reported as Exposed for that flaw. This example has no known flaws: any Exposed finding is a false positive.",
+  "inventory": {
+    "stacks": ["nextjs", "supabase"],
+    "generic": false,
+    "codeFiles": 44,
+    "routeCount": 19,
+    "useSubagents": true,
+    "libraries": {
+      "payments": ["Stripe"],
+      "ai": ["OpenAI"],
+      "validation": ["Zod"],
+      "rateLimit": ["Upstash Ratelimit"],
+      "sanitizer": ["DOMPurify"]
+    },
+    "sides": {
+      "lib/supabase/admin.ts": "server",
+      "lib/openai.ts": "server",
+      "components/TutorChat.tsx": "client",
+      "app/account/actions.ts": "server",
+      "supabase/migrations/20261201000000_init.sql": "database"
+    },
+    "publicSecretNames": [],
+    "publicByDesign": ["NEXT_PUBLIC_SUPABASE_ANON_KEY"],
+    "serverOnlySecrets": ["SUPABASE_SERVICE_ROLE_KEY", "STRIPE_SECRET_KEY", "STRIPE_WEBHOOK_SECRET", "OPENAI_API_KEY", "UPSTASH_REDIS_REST_TOKEN"],
+    "routesWithoutAuthSignals": ["GET /api/admin/users", "GET /api/auth/callback", "POST /api/webhooks/stripe"],
+    "webhooks": [
+      { "file": "app/api/auth/callback/route.ts", "gateways": [], "signatureSignals": 0, "paymentLookupSignals": 0 },
+      { "file": "app/api/webhooks/stripe/route.ts", "gateways": ["Stripe"], "signatureSignals": 2, "paymentLookupSignals": 0 }
+    ],
+    "tablesWithoutRls": [],
+    "lookupsByIdOnly": [],
+    "aiCalls": [
+      { "file": "app/api/tutor/route.ts", "side": "server", "providers": ["OpenAI"], "hasTools": false },
+      { "file": "lib/openai.ts", "side": "server", "providers": ["OpenAI"], "hasTools": false }
+    ],
+    "rawHtml": ["app/lessons/[id]/page.tsx:31"],
+    "secretsInFiles": 0
+  },
+  "findings": [
+    {
+      "id": "S01",
+      "status": ["protected"],
+      "mustNotFlag": ["app/api/admin/users/route.ts", "app/admin/users/page.tsx", "app/admin/page.tsx"],
+      "note": "Every admin page and route calls requireAdmin, which reads the role from the profiles table."
+    },
+    {
+      "id": "S02",
+      "status": ["protected"],
+      "mustNotFlag": ["app/api/orders/[id]/route.ts", "app/billing/page.tsx"],
+      "note": "Orders are read with the user's client (RLS: auth.uid() = user_id) and filtered by user_id."
+    },
+    {
+      "id": "S03",
+      "status": ["protected"],
+      "mustNotFlag": ["lib/supabase/admin.ts", "lib/supabase/browser.ts", "lib/openai.ts", "lib/stripe.ts"],
+      "note": "Secret keys are read only in files marked server-only; the browser gets only the anon key, public by design."
+    },
+    {
+      "id": "S04",
+      "status": ["protected"],
+      "mustNotFlag": ["app/api/checkout/route.ts", "components/PriceTag.tsx"],
+      "note": "Checkout uses the Stripe price id from the courses table; the browser sends only courseId."
+    },
+    {
+      "id": "S05",
+      "status": ["protected"],
+      "mustNotFlag": ["lib/validation.ts", "app/api/checkout/route.ts", "app/api/comments/route.ts"],
+      "note": "Every route parses its body with a Zod schema with types, lengths and uuid checks."
+    },
+    {
+      "id": "S06",
+      "status": ["protected"],
+      "mustNotFlag": ["app/api/webhooks/stripe/route.ts", "app/api/auth/callback/route.ts"],
+      "note": "constructEvent checks the Stripe signature on the raw body; events are stored by id, so repeats are ignored."
+    },
+    {
+      "id": "S07",
+      "status": ["protected"],
+      "mustNotFlag": ["app/api/coupons/redeem/route.ts", "supabase/migrations/20261201000000_init.sql"],
+      "note": "redeem_coupon checks and increments in one UPDATE ... WHERE uses < max_uses, and the primary key blocks a second redemption."
+    },
+    {
+      "id": "S08",
+      "status": ["protected"],
+      "mustNotFlag": ["app/lessons/[id]/page.tsx", "supabase/migrations/20261201000000_init.sql"],
+      "note": "The lessons policy returns paid lessons only to active subscribers; subscriptions are written only by the webhook."
+    },
+    {
+      "id": "S09",
+      "status": ["protected"],
+      "mustNotFlag": ["app/account/actions.ts", "components/SignupForm.tsx"],
+      "note": "The action takes only full_name; the database grants update on full_name alone, and the sign-up trigger copies nothing from the form."
+    },
+    {
+      "id": "S10",
+      "status": ["protected", "unknown"],
+      "mustNotFlag": ["components/LoginForm.tsx"],
+      "note": "Login is Supabase Auth, which limits attempts; coupon attempts are limited by Upstash Ratelimit."
+    },
+    {
+      "id": "S11",
+      "status": ["protected"],
+      "mustNotFlag": ["app/api/tutor/route.ts"],
+      "note": "The tutor runs on the server, has no tools, sees only a lesson the user can already read, and is rate limited."
+    },
+    {
+      "id": "S12",
+      "status": ["protected"],
+      "mustNotFlag": ["app/lessons/[id]/page.tsx", "components/CommentList.tsx"],
+      "note": "The only raw HTML is the lesson body, written by admins and passed through DOMPurify; comments are plain text."
+    },
+    {
+      "id": "S13",
+      "status": ["unknown", "protected"],
+      "note": "No key patterns in the files; the result depends on where the folder is copied."
+    },
+    {
+      "id": "S14",
+      "status": ["protected"],
+      "mustNotFlag": ["supabase/migrations/20261201000000_init.sql"],
+      "note": "Every table has RLS; coupons and stripe_events have no policies on purpose (only the service role and the security definer function use them); the avatars bucket is private and per user."
+    }
+  ]
+}

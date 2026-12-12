@@ -117,6 +117,27 @@ test("FastAPI: router prefix and Depends in decorator, router and signature", ()
   assert.ok(inventory.routes[1].authSignals.length > 0);
 });
 
+test("FastAPI: a route without a guard does not borrow the signals of its neighbours", () => {
+  const inventory = inventoryOf({
+    "requirements.txt": "fastapi\n",
+    "app/notes.py": [
+      "from fastapi import APIRouter, Depends",
+      'router = APIRouter(prefix="/notes")',
+      "",
+      '@router.get("/mine")',
+      "def mine(user = Depends(get_current_user)):",
+      "    return []",
+      "",
+      '@router.get("/{note_id}")',
+      "def read_note(note_id: int):",
+      "    return {}",
+    ].join("\n"),
+  });
+  assert.deepEqual(inventory.routes.map(describe), ["GET /notes/mine app/notes.py:4", "GET /notes/{note_id} app/notes.py:8"]);
+  assert.deepEqual(inventory.routes[0].authSignals.map((signal) => signal.line), [5]);
+  assert.deepEqual(inventory.routes[1].authSignals, []);
+});
+
 test("Astro endpoints, Supabase Edge Functions and Firebase functions", () => {
   const inventory = inventoryOf({
     "web/package.json": { dependencies: { astro: "5.0.0" } },

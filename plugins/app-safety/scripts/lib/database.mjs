@@ -237,6 +237,8 @@ export function parseSqlSchema(files, readSource) {
         const entry = table(match[1], match[2]);
         entry.file = file;
         entry.line = line;
+        // RLS only matters where the database is reachable with a public key (Supabase).
+        entry.supabase = /(^|\/)supabase\//.test(file);
         entry.columns = match[3].split(/,\s*\n|\n/).map((part) => part.trim().match(/^"?([\w]+)"?\s+\w/)?.[1]).filter((name) => name && !NOT_COLUMNS.has(name.toLowerCase()));
         continue;
       }

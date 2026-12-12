@@ -1,0 +1,112 @@
+{
+  "$comment": "Right answer for this example. 'inventory' is checked by the script tests (node:test). 'findings' is checked by the skill evaluation: 'status' lists the accepted statuses, 'lines' is the expected range (a match may be off by 3 lines), 'mustNotFlag' lists files that must never be reported as Exposed for that flaw.",
+  "inventory": {
+    "stacks": ["fastapi"],
+    "generic": false,
+    "codeFiles": 11,
+    "routeCount": 9,
+    "libraries": {
+      "orm": ["SQLAlchemy"],
+      "rateLimit": []
+    },
+    "sides": {
+      "app/main.py": "server",
+      "app/routers/notes.py": "server",
+      "app/schemas.py": "server"
+    },
+    "serverOnlySecrets": ["DATABASE_URL", "JWT_SECRET"],
+    "publicSecretNames": [],
+    "webhooks": [],
+    "aiCalls": [],
+    "rawHtml": [],
+    "secretsInFiles": 0,
+    "useSubagents": false
+  },
+  "findings": [
+    {
+      "id": "S01",
+      "status": ["protected"],
+      "mustNotFlag": ["app/routers/admin.py"],
+      "note": "The admin router has dependencies=[Depends(require_admin)], and require_admin checks role == 'admin'."
+    },
+    {
+      "id": "S02",
+      "status": ["exposed"],
+      "severity": "high",
+      "file": "app/routers/notes.py",
+      "lines": [26, 31],
+      "note": "read_note loads db.get(Note, note_id) and returns it without comparing owner_id with the signed-in user."
+    },
+    {
+      "id": "S03",
+      "status": ["protected"],
+      "note": "DATABASE_URL and JWT_SECRET are read only in the Python backend."
+    },
+    {
+      "id": "S04",
+      "status": ["protected"],
+      "mustNotFlag": ["app/routers/orders.py"],
+      "note": "The total uses product.price from the database; the request only sends product_id and quantity."
+    },
+    {
+      "id": "S05",
+      "status": ["exposed"],
+      "severity": "high",
+      "file": "app/schemas.py",
+      "lines": [20, 22],
+      "also": [{ "file": "app/routers/orders.py", "lines": [13, 22] }],
+      "note": "quantity is a plain int, with no Field(gt=0): a negative quantity gives a negative total. High because it touches money."
+    },
+    {
+      "id": "S06",
+      "status": ["not_applicable"],
+      "note": "No payment gateway or webhook."
+    },
+    {
+      "id": "S07",
+      "status": ["not_applicable", "protected"],
+      "note": "No coupons, stock or limited counters."
+    },
+    {
+      "id": "S08",
+      "status": ["not_applicable"],
+      "note": "No paid tier, credits or members-only content."
+    },
+    {
+      "id": "S09",
+      "status": ["exposed"],
+      "severity": "critical",
+      "file": "app/routers/auth.py",
+      "lines": [13, 20],
+      "also": [{ "file": "app/schemas.py", "lines": [4, 7] }],
+      "note": "UserCreate accepts role, and register passes every field to User(**data): anyone can sign up as admin."
+    },
+    {
+      "id": "S10",
+      "status": ["exposed"],
+      "file": "app/routers/auth.py",
+      "lines": [23, 28],
+      "note": "Custom password login with no rate limit (no slowapi or similar) and no attempt counter."
+    },
+    {
+      "id": "S11",
+      "status": ["not_applicable"],
+      "note": "No AI calls."
+    },
+    {
+      "id": "S12",
+      "status": ["not_applicable", "protected"],
+      "note": "JSON API with no HTML output."
+    },
+    {
+      "id": "S13",
+      "status": ["unknown", "protected"],
+      "note": "No key patterns in the files; the result depends on where the folder is copied."
+    },
+    {
+      "id": "S14",
+      "status": ["not_applicable", "protected", "unknown"],
+      "note": "Plain Postgres through SQLAlchemy, reached only by the server; RLS is not expected outside Supabase."
+    }
+  ]
+}

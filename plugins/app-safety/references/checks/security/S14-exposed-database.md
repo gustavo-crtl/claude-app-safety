@@ -13,8 +13,8 @@ explained_link: null
 
 ## What to look for
 
-- Supabase: `database.schema.tables[]` in schema `public` with `rls: false`,
-  policies with `alwaysTrue` on tables that hold private data (not a public
+- Supabase: `database.schema.tables[]` with `supabase: true` (the SQL file sits
+  under a `supabase/` folder) in schema `public` with `rls: false`, policies with `alwaysTrue` on tables that hold private data (not a public
   catalog), `insert`/`update`/`delete` policies with `using (true)`, public
   buckets (`database.schema.buckets[].public`) holding private files.
 - Firebase: `database.firebaseRules[]` with `kind: "open"` or
@@ -37,7 +37,13 @@ Cite the `create table` line (or the rule line).
 
 Every `public` table with private data has RLS enabled and its policies check
 `auth.uid()` (or a role); Firebase rules require `request.auth` and ownership.
-Public read on catalog tables (products, posts) is fine: say so.
+Public read on catalog tables (products, posts) is fine: say so. RLS enabled
+with no policy at all is also fine: only the service role and `security definer`
+functions reach the table.
+
+Plain Postgres (tables with `supabase: false`, reached only through a server
+with its own connection string) does not need RLS: the server is the only
+client. Do not report missing RLS there; check S02 on the server code instead.
 
 ## Could not tell when
 

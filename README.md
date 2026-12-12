@@ -6,7 +6,7 @@ Silent flaws that put AI-built apps at risk, and how to fix them.
 
 `app-safety` is a Claude Code plugin that reads **your own local project** and checks 14 security flaws that do not show up in normal use: an API key in the browser, an open database, a payment webhook anyone can fake, a price the customer can change, and more. Each finding comes with the file and line, the risk in plain language, and the fix.
 
-**Status: in development (v0.1).** The skill, the 14 checks, the three reviewer agents and the inventory script work; only the Next.js + Supabase example is measured so far.
+**Status: in development (v0.1).** The skill, the 14 checks, the three reviewer agents and the inventory script work; all five examples pass the answer key in one headless run each (see the table below); repeat runs are still to do.
 
 ## Install
 
@@ -58,6 +58,14 @@ npm test   # node:test, no dependencies
 
 `examples/` holds apps with flaws **on purpose**, each with an `expected.json` answer key. Never deploy them.
 
+| Example | Stack | What it tests |
+|---|---|---|
+| `nextjs-supabase-shop` | Next.js + Supabase + Stripe | 14 planted flaws |
+| `express-api` | Express + Postgres | API routes, IDOR, webhooks, rate limit |
+| `vite-firebase` | React (Vite) + Firebase | keys in the bundle, Firestore rules, client-side AI |
+| `fastapi-app` | FastAPI + SQLAlchemy | Python routes, mass assignment, password storage |
+| `clean-app` | Next.js + Supabase, 44 code files | no flaws: false positives and the reviewer subagents |
+
 To measure the skill on an example, copy it to a folder outside this repository
 (without `expected.json` and `README.md`), run `/app-safety:safety` there, then:
 
@@ -67,7 +75,7 @@ node tests/eval/compare.mjs <copy>/.safety/YYYY-MM-DD-safety.json examples/<name
 
 ## Português
 
-Plugin do Claude Code que lê o código do **seu próprio** projeto e aponta 14 falhas silenciosas de segurança, com arquivo, linha, risco em português simples e a correção. Em desenvolvimento: por enquanto existe o inventário do projeto (stack, rotas, banco, webhooks, IA, HTML cru, segredos mascarados e histórico do Git com teto), com testes, e o primeiro exemplo vulnerável.
+Plugin do Claude Code que lê o código do **seu próprio** projeto e aponta 14 falhas silenciosas de segurança, com arquivo, linha, risco em português simples e a correção. Em desenvolvimento (v0.1): a skill, as 14 verificações, os três agentes revisores e o script de inventário funcionam, e os cinco exemplos (Next.js + Supabase, Express, Vite + Firebase, FastAPI e um app sem falhas) passam no gabarito.
 
 Projeto independente, sem vínculo com a Anthropic. Não substitui uma auditoria de segurança profissional. Só lê o seu código local e pode deixar passar falhas.
 

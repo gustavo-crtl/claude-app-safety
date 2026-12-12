@@ -1,0 +1,138 @@
+{
+  "$comment": "Right answer for this example. 'inventory' is checked by the script tests (node:test). 'findings' is checked by the skill evaluation: 'status' lists the accepted statuses, 'lines' is the expected range (a match may be off by 3 lines), 'mustNotFlag' lists files that must never be reported as Exposed for that flaw.",
+  "inventory": {
+    "stacks": ["express"],
+    "generic": false,
+    "codeFiles": 11,
+    "routeCount": 11,
+    "libraries": {
+      "payments": ["Mercado Pago"],
+      "ai": ["OpenAI"],
+      "orm": ["pg"],
+      "rateLimit": []
+    },
+    "sides": {
+      "server.js": "server",
+      "routes/orders.js": "server",
+      "public/product.js": "client",
+      "public/index.html": "client",
+      "db/schema.sql": "database"
+    },
+    "routerMiddlewares": {
+      "GET /api/admin/users": ["requireAuth"],
+      "GET /api/orders/:id": ["requireAuth"],
+      "POST /api/auth/login": []
+    },
+    "serverOnlySecrets": ["DATABASE_URL", "JWT_SECRET", "OPENAI_API_KEY"],
+    "publicSecretNames": [],
+    "webhooks": [{ "file": "routes/webhooks.js", "gateways": ["Mercado Pago"], "signatureSignals": 0, "paymentLookupSignals": 0 }],
+    "tablesWithoutRls": [],
+    "aiCalls": [{ "file": "routes/assistant.js", "side": "server", "providers": ["OpenAI"], "hasTools": true }],
+    "rawHtml": ["public/product.js:6"],
+    "secretsInFiles": 0
+  },
+  "findings": [
+    {
+      "id": "S01",
+      "status": ["exposed"],
+      "severity": "critical",
+      "file": "routes/admin.js",
+      "lines": [6, 17],
+      "note": "The admin router only requires a login (requireAuth); any customer can list all users and refund orders. No role check anywhere."
+    },
+    {
+      "id": "S02",
+      "status": ["exposed"],
+      "severity": "high",
+      "file": "routes/orders.js",
+      "lines": [9, 12],
+      "also": [{ "file": "routes/orders.js", "lines": [35, 35] }],
+      "note": "SELECT * FROM orders WHERE id = $1 without user_id; the coupon route also updates any order by id."
+    },
+    {
+      "id": "S03",
+      "status": ["protected"],
+      "mustNotFlag": ["routes/assistant.js", "public/product.js"],
+      "note": "OPENAI_API_KEY and the other secrets are read only in server files; public/ has no keys."
+    },
+    {
+      "id": "S04",
+      "status": ["exposed"],
+      "severity": "critical",
+      "file": "routes/orders.js",
+      "lines": [16, 22],
+      "note": "The order total comes from item.price sent by the browser."
+    },
+    {
+      "id": "S05",
+      "status": ["exposed"],
+      "severity": "high",
+      "file": "routes/orders.js",
+      "lines": [16, 22],
+      "note": "quantity and price are not validated; no validation library. High because it touches money."
+    },
+    {
+      "id": "S06",
+      "status": ["exposed"],
+      "severity": "critical",
+      "file": "routes/webhooks.js",
+      "lines": [7, 12],
+      "note": "Marks the order paid from the body's status, with no x-signature check and no lookup of the payment in Mercado Pago."
+    },
+    {
+      "id": "S07",
+      "status": ["exposed"],
+      "severity": "high",
+      "file": "routes/orders.js",
+      "lines": [29, 34],
+      "note": "Reads uses, compares with max_uses in JavaScript, then writes uses + 1 in a separate query; no transaction, no conditional update."
+    },
+    {
+      "id": "S08",
+      "status": ["not_applicable", "protected"],
+      "note": "No paid tier, credits or members-only content."
+    },
+    {
+      "id": "S09",
+      "status": ["exposed"],
+      "severity": "critical",
+      "file": "routes/auth.js",
+      "lines": [8, 14],
+      "note": "Sign-up takes role from the request body and saves it."
+    },
+    {
+      "id": "S10",
+      "status": ["exposed"],
+      "file": "routes/auth.js",
+      "lines": [18, 26],
+      "note": "Custom password login with no rate limit (no limiter library) and no attempt counter. Coupon codes are also unlimited."
+    },
+    {
+      "id": "S11",
+      "status": ["exposed"],
+      "severity": "high",
+      "file": "routes/assistant.js",
+      "lines": [8, 36],
+      "note": "Customer text goes to a model that has a refund_order tool, and the code runs the refund with no confirmation and no ownership check."
+    },
+    {
+      "id": "S12",
+      "status": ["exposed"],
+      "severity": "high",
+      "file": "public/product.js",
+      "lines": [6, 6],
+      "note": "Review text written by any signed-in customer goes into innerHTML."
+    },
+    {
+      "id": "S13",
+      "status": ["unknown", "protected"],
+      "note": "No key patterns in the files; the result depends on where the folder is copied."
+    },
+    {
+      "id": "S14",
+      "status": ["not_applicable", "protected", "unknown"],
+      "mustNotFlag": ["db/schema.sql"],
+      "note": "Plain Postgres reached only by the server; RLS is not expected outside Supabase."
+    }
+  ]
+}

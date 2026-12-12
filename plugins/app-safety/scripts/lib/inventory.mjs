@@ -96,7 +96,7 @@ export function buildInventory(root, options = {}) {
       firebaseRules: parseFirebaseRules(rulesFiles, readSource),
     },
     webhooks: collectWebhooks(routeData.routes, readSource),
-    ai: collectAiCalls(files, readSource),
+    ai: collectAiCalls(files, readSource, detection.packageObjects),
     rawHtml: collectRawHtml(files, readSource),
     secrets: {
       inFiles: scanFilesForSecrets(sideOf, walked.files, readSource),

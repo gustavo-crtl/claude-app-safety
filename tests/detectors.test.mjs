@@ -63,6 +63,25 @@ test("AI calls: provider, side and tools that act", () => {
   ]);
 });
 
+test("AI calls: a client created in one file and called from another", () => {
+  const inventory = inventoryOf({
+    "package.json": { dependencies: { next: "15.0.0", openai: "4.0.0" } },
+    "lib/openai.ts": 'import OpenAI from "openai";\nexport const openai = new OpenAI();',
+    "app/api/tutor/route.ts": [
+      'import { openai } from "@/lib/openai";',
+      "export async function POST() {",
+      "  return openai.chat.completions.create({ model: 'x', messages: [] });",
+      "}",
+    ].join("\n"),
+    "app/api/other/route.ts": 'import { formatDate } from "@/lib/format";\nexport async function GET() { return chain.invoke({}); }',
+    "lib/format.ts": "export const formatDate = () => '';",
+  });
+  assert.deepEqual(inventory.ai.map((entry) => `${entry.file} ${entry.providers.join("+")} lines=${entry.calls.map((call) => call.line).join(",")}`), [
+    "app/api/tutor/route.ts OpenAI lines=3",
+    "lib/openai.ts OpenAI lines=",
+  ]);
+});
+
 test("raw HTML: sinks across frameworks and sanitizers in the same file", () => {
   const inventory = inventoryOf({
     "package.json": { dependencies: { react: "18.0.0", vite: "5.0.0", dompurify: "3.0.0" } },
