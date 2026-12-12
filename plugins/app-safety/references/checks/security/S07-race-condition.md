@@ -3,6 +3,9 @@ id: S07
 group: security
 name_pt: Cupom 100 vezes
 name_en: Using a coupon 100 times
+name_classic_case: a coupon, voucher, gift code or invite used more times than allowed
+name_generic_pt: Usar duas vezes ao mesmo tempo
+name_generic_en: Using it twice at the same time
 technical_pt: Condição de corrida (race condition)
 technical_en: Race condition
 severity: high

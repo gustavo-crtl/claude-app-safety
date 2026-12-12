@@ -3,6 +3,9 @@ id: S05
 group: security
 name_pt: Comprar -1 item
 name_en: Buying -1 items
+name_classic_case: a quantity, price or amount accepted as zero, negative, fractional or huge
+name_generic_pt: Aceita qualquer valor
+name_generic_en: Accepts any value
 technical_pt: Falta de validação de entrada
 technical_en: Missing input validation
 severity: medium

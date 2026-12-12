@@ -3,6 +3,9 @@ id: S13
 group: security
 name_pt: Senhas no GitHub
 name_en: Passwords on GitHub
+name_classic_case: a password or credential pushed to a GitHub repository
+name_generic_pt: Segredos no Git
+name_generic_en: Secrets in Git
 technical_pt: Segredos no repositório e no histórico do Git
 technical_en: Secrets in the repository and Git history
 severity: critical

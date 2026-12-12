@@ -17,6 +17,12 @@ bill, and what to change.
   English. They are in the frontmatter of each check file (`name_pt`,
   `name_en`, `technical_pt`, `technical_en`). Never put the other language's
   popular name in the "Technical name" line.
+- Some checks also have `name_classic_case`, `name_generic_pt` and
+  `name_generic_en`. The popular name fits only the classic case. When an
+  **exposed** finding is a variation (an AI call without a per-user limit under
+  S10, a contact form without validation under S05, a card webhook under S06),
+  title it with the generic name instead. Protected, not applicable and could
+  not tell rows keep the popular name.
 - Short sentences, active voice, one idea per sentence. Explain a term the
   first time it appears ("RLS, a regra do Supabase que decide quem vê cada linha").
 

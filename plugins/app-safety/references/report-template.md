@@ -70,7 +70,7 @@ Resultado: <n> expostas (<n> críticas, <n> altas, ...), <n> sem resposta, <n> p
 
 ## Expostas
 
-### 1. Crítica · <name_pt>
+### 1. Crítica · <name_pt, or name_generic_pt for a variation>
 - **Nome técnico:** <technical_pt> (<technical_en>)
 - **Onde:** `<file>:<line>` (and `also`, if any)
 - **O risco:** <what happens to the owner, in plain words; no attack steps>

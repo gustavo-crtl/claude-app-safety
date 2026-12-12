@@ -8,7 +8,7 @@
     "node": ">=18"
   },
   "scripts": {
-    "test": "node --test tests/",
+    "test": "node --test",
     "inventory": "node plugins/app-safety/scripts/safety.mjs inventory"
   },
   "license": "MIT"

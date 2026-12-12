@@ -3,6 +3,9 @@ id: S06
 group: security
 name_pt: Fingir o Pix pago
 name_en: Faking a paid Pix
+name_classic_case: a payment webhook for Pix (Mercado Pago, Asaas, Efí, Pagar.me, PagSeguro or any gateway that takes Pix)
+name_generic_pt: Fingir o pagamento
+name_generic_en: Faking a payment
 technical_pt: Webhook sem verificação de assinatura
 technical_en: Unverified webhook signature
 severity: critical

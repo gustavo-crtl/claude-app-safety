@@ -3,6 +3,9 @@ id: S10
 group: security
 name_pt: Adivinhar o código
 name_en: Guessing the code
+name_classic_case: guessing a password, code, coupon or invite
+name_generic_pt: Sem limite de tentativas ou de uso
+name_generic_en: No limit on attempts or use
 technical_pt: Força bruta sem limite de tentativas (rate limit)
 technical_en: Brute force without rate limiting
 severity: medium

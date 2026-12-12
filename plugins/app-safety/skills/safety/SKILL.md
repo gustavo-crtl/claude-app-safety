@@ -97,7 +97,7 @@ name exists):
 Short and in the user's language:
 
 1. The inventory line and the result counts.
-2. Each exposed finding in one line: severity, popular name, `file:line`, the risk in a few words.
+2. Each exposed finding in one line: severity, popular name (or the generic name for a variation), `file:line`, the risk in a few words.
 3. The path of the Markdown report.
 4. The warnings that matter (history ceiling reached, no Git, generic mode).
 5. If `git.isRepo` is true and `git.ignored[".safety/"]` is false: explain that the
