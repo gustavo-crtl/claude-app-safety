@@ -6,7 +6,7 @@ Silent flaws that put AI-built apps at risk, and how to fix them.
 
 `app-safety` is a Claude Code plugin that reads **your own local project** and checks 14 security flaws that do not show up in normal use: an API key in the browser, an open database, a payment webhook anyone can fake, a price the customer can change, and more. Each finding comes with the file and line, the risk in plain language, and the fix.
 
-**Status: in development (v0.1).** The skill, the 14 checks, the three reviewer agents and the inventory script work; all five examples pass the answer key in one headless run each (see the table below); repeat runs are still to do.
+**Status: in development (v0.1).** The skill, the 14 checks, the three reviewer agents and the inventory script work; all five examples pass the answer key in three headless runs each (see the table below).
 
 ## Install
 
