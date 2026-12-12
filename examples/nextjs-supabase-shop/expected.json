@@ -28,7 +28,21 @@
     },
     "publicSecretNames": ["NEXT_PUBLIC_OPENAI_API_KEY"],
     "publicByDesign": ["NEXT_PUBLIC_SUPABASE_ANON_KEY"],
-    "serverOnlySecrets": ["STRIPE_SECRET_KEY", "SUPABASE_SERVICE_ROLE_KEY"]
+    "serverOnlySecrets": ["STRIPE_SECRET_KEY", "SUPABASE_SERVICE_ROLE_KEY"],
+    "routeCount": 12,
+    "middlewareCoverage": {
+      "GET /admin": "covered",
+      "GET /api/admin/users": "not-covered",
+      "PATCH /api/admin/users": "not-covered",
+      "GET /api/orders/[id]": "not-covered"
+    },
+    "routesWithoutAuthSignals": ["GET /api/admin/users", "PATCH /api/admin/users", "POST /api/webhooks/stripe"],
+    "webhooks": [{ "file": "app/api/webhooks/stripe/route.ts", "gateways": ["Stripe"], "signatureSignals": 0, "paymentLookupSignals": 0 }],
+    "tablesWithoutRls": ["orders"],
+    "lookupsByIdOnly": ["app/api/orders/[id]/route.ts:12"],
+    "aiCalls": [{ "file": "components/ChatBox.tsx", "side": "client", "providers": ["OpenAI"], "hasTools": false }],
+    "rawHtml": ["app/products/[id]/page.tsx:25"],
+    "secretsInFiles": 0
   },
   "findings": [
     {

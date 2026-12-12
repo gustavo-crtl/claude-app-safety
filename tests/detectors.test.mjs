@@ -1,0 +1,79 @@
+// Webhooks, AI calls and raw HTML sinks.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { buildInventory } from "../plugins/app-safety/scripts/lib/inventory.mjs";
+import { cleanup, makeProject } from "./helpers.mjs";
+
+function inventoryOf(files) {
+  const root = makeProject(files);
+  try {
+    return buildInventory(root, { git: false });
+  } finally {
+    cleanup(root);
+  }
+}
+
+test("webhooks: verified Stripe handler versus an unverified Mercado Pago one", () => {
+  const inventory = inventoryOf({
+    "package.json": { dependencies: { next: "15.0.0", stripe: "17.0.0", mercadopago: "2.0.0" } },
+    "app/api/webhooks/stripe/route.ts": [
+      'import { stripe } from "@/lib/stripe";',
+      "export async function POST(request: Request) {",
+      "  const body = await request.text();",
+      '  const signature = request.headers.get("stripe-signature")!;',
+      "  const event = stripe.webhooks.constructEvent(body, signature, process.env.STRIPE_WEBHOOK_SECRET!);",
+      "  return Response.json({});",
+      "}",
+    ].join("\n"),
+    "app/api/mercadopago/notification/route.ts": [
+      "export async function POST(request: Request) {",
+      "  const body = await request.json();",
+      '  if (body.status === "approved") await db.from("orders").update({ status: "paid" });',
+      "}",
+    ].join("\n"),
+    "app/api/users/route.ts": "export async function GET() {}",
+  });
+  assert.equal(inventory.webhooks.length, 2);
+  const [mercadoPago, stripe] = inventory.webhooks;
+  assert.deepEqual(mercadoPago.gateways, ["Mercado Pago"]);
+  assert.equal(mercadoPago.signals.signature.length, 0);
+  assert.equal(mercadoPago.signals.paymentLookup.length, 0);
+  assert.equal(mercadoPago.updatesOrderOrPlan[0].line, 3);
+  assert.deepEqual(stripe.gateways, ["Stripe"]);
+  assert.deepEqual(stripe.signals.signature.map((signal) => signal.line), [4, 5]);
+  assert.deepEqual(stripe.signals.rawBody.map((signal) => signal.line), [3]);
+});
+
+test("AI calls: provider, side and tools that act", () => {
+  const inventory = inventoryOf({
+    "package.json": { dependencies: { next: "15.0.0", openai: "4.0.0", ai: "4.0.0" } },
+    "components/Chat.tsx": '"use client";\nexport async function ask(q) {\n  return fetch("https://api.anthropic.com/v1/messages", { method: "POST" });\n}',
+    "app/api/agent/route.ts": [
+      'import OpenAI from "openai";',
+      "const client = new OpenAI();",
+      "export async function POST(req) {",
+      "  return client.chat.completions.create({ model: 'x', messages: [], tools: [sendEmailTool] });",
+      "}",
+    ].join("\n"),
+    "lib/plain.ts": "export const x = 1;",
+  });
+  assert.deepEqual(inventory.ai.map((entry) => `${entry.file} ${entry.side} ${entry.providers.join("+")} tools=${entry.hasTools} lines=${entry.calls.map((call) => call.line).join(",")}`), [
+    "app/api/agent/route.ts server OpenAI tools=true lines=4",
+    "components/Chat.tsx client Anthropic tools=false lines=3",
+  ]);
+});
+
+test("raw HTML: sinks across frameworks and sanitizers in the same file", () => {
+  const inventory = inventoryOf({
+    "package.json": { dependencies: { react: "18.0.0", vite: "5.0.0", dompurify: "3.0.0" } },
+    "src/Comment.tsx": 'import DOMPurify from "dompurify";\nexport const C = ({ html }) => <div dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(html) }} />;',
+    "src/legacy.js": "el.innerHTML = message;\nel.innerHTML += more; box.innerHTML = '';",
+    "src/Post.vue": '<div v-html="post.body"></div>',
+  });
+  assert.deepEqual(inventory.rawHtml.map((sink) => `${sink.file}:${sink.line} ${sink.sink} sanitizer=${sink.sanitizerInFile.join(",")}`), [
+    "src/Comment.tsx:2 dangerouslySetInnerHTML sanitizer=2",
+    "src/Post.vue:1 v-html sanitizer=",
+    "src/legacy.js:1 innerHTML sanitizer=",
+    "src/legacy.js:2 innerHTML sanitizer=",
+  ]);
+});

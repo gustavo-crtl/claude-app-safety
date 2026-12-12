@@ -1,19 +1,22 @@
 // Builds the inventory JSON that the skill and its reviewers read before
 // judging each flaw. Deterministic and offline: same folder, same output
-// (except `generatedAt`).
+// (except `generatedAt`). It collects evidence; it never decides a status.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { walkProject } from "./walk.mjs";
 import { detectStacks, publicEnvPrefixesFor } from "./detect.mjs";
 import { classifyFiles } from "./classify.mjs";
 import { collectEnv, isEnvFile, isExampleEnvFile } from "./env.mjs";
+import { collectRoutes } from "./routes.mjs";
+import { collectDatabaseCalls, parseFirebaseRules, parseSqlSchema } from "./database.mjs";
+import { collectWebhooks } from "./webhooks.mjs";
+import { collectAiCalls } from "./ai.mjs";
+import { collectRawHtml } from "./rawhtml.mjs";
+import { scanBuildOutputs, scanFilesForSecrets } from "./secrets.mjs";
+import { scanGit } from "./gitscan.mjs";
 
-export const INVENTORY_VERSION = 1;
+export const INVENTORY_VERSION = 2;
 export const TOOL_VERSION = "0.1.0";
-
-// Parts of the design not built yet; the skill reads this list and says in
-// the report what the script did not collect.
-export const NOT_COLLECTED_YET = ["routes", "databaseCalls", "webhooks", "aiCalls", "rawHtml", "git"];
 
 function makeSourceReader(root) {
   const cache = new Map();
@@ -41,7 +44,7 @@ function countBy(items, key) {
 
 /**
  * @param {string} root absolute or relative path of the project to read
- * @param {{ now?: Date }} [options]
+ * @param {{ now?: Date, git?: boolean, maxCommits?: number, maxGitMb?: number }} [options]
  */
 export function buildInventory(root, options = {}) {
   const now = options.now || new Date();
@@ -55,7 +58,13 @@ export function buildInventory(root, options = {}) {
   const publicPrefixes = publicEnvPrefixesFor(stackIds);
   const env = collectEnv(walked.files, sideOf, readSource, publicPrefixes);
 
+  const librariesByRoot = new Map(detection.packages.map((pkg) => [pkg.root, pkg.libraries]));
+  const routeData = collectRoutes(files, detection.packageObjects, detection.stacks, readSource);
+  const sqlFiles = files.filter((file) => file.path.endsWith(".sql")).map((file) => file.path);
+  const rulesFiles = files.filter((file) => file.reason === "Firebase security rules").map((file) => file.path);
+
   const sourceFiles = files.filter((file) => !["build", "test", "database"].includes(file.side));
+  const gitInfo = options.git === false ? { skipped: true } : scanGit(root, options);
 
   return {
     tool: "app-safety",
@@ -68,18 +77,35 @@ export function buildInventory(root, options = {}) {
       filesWalked: walked.files.length,
       codeFiles: sourceFiles.length,
       bySide: countBy(files, "side"),
+      routes: routeData.routes.length,
       // Above this the skill splits the work among the three reviewers.
       useSubagents: sourceFiles.length > 40,
+      gitHistoryTruncated: Boolean(gitInfo.history?.truncated),
     },
     stacks: detection.stacks,
     packages: detection.packages,
     publicEnvPrefixes: publicPrefixes,
     files,
     env,
+    routes: routeData.routes,
+    middleware: routeData.middlewares,
+    express: routeData.express,
+    database: {
+      calls: collectDatabaseCalls(files, detection.packageObjects, librariesByRoot, readSource, new Set(detection.stacks.filter((stack) => stack.id === "supabase").map((stack) => stack.root))),
+      schema: parseSqlSchema(sqlFiles, readSource),
+      firebaseRules: parseFirebaseRules(rulesFiles, readSource),
+    },
+    webhooks: collectWebhooks(routeData.routes, readSource),
+    ai: collectAiCalls(files, readSource),
+    rawHtml: collectRawHtml(files, readSource),
+    secrets: {
+      inFiles: scanFilesForSecrets(sideOf, walked.files, readSource),
+      inBuildOutput: walked.buildOutputs.length ? scanBuildOutputs(root, walked.buildOutputs) : null,
+    },
+    git: gitInfo,
     skipped: {
       largeFiles: walked.largeFiles,
       buildOutputs: walked.buildOutputs,
     },
-    notCollectedYet: NOT_COLLECTED_YET,
   };
 }

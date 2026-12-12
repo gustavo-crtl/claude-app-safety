@@ -59,7 +59,28 @@ function normalizePath(path) {
   return parts.join("/");
 }
 
-function resolveImport(specifier, fromFile, pkg, fileSet) {
+/** Local names bound by each import: import a, { b, c as d } from "x" -> a, b, d. */
+export function readNamedImports(source) {
+  const result = [];
+  const pattern = /\bimport\s+(?!type\b)([\w$]+)?\s*,?\s*(?:\{([^}]*)\})?\s*from\s*["']([^"']+)["']/g;
+  for (const match of source.matchAll(pattern)) {
+    const names = [];
+    if (match[1]) names.push(match[1]);
+    for (const part of (match[2] || "").split(",")) {
+      const pieces = part.trim().split(/\s+as\s+/);
+      const local = (pieces[1] || pieces[0]).trim();
+      if (/^[\w$]+$/.test(local)) names.push(local);
+    }
+    result.push({ specifier: match[3], names });
+  }
+  for (const match of source.matchAll(/\b(?:const|let|var)\s+(?:([\w$]+)|\{([^}]*)\})\s*=\s*require\(\s*["']([^"']+)["']\s*\)/g)) {
+    const names = match[1] ? [match[1]] : match[2].split(",").map((part) => part.split(":").pop().trim()).filter((name) => /^[\w$]+$/.test(name));
+    result.push({ specifier: match[3], names });
+  }
+  return result;
+}
+
+export function resolveImport(specifier, fromFile, pkg, fileSet) {
   let bases;
   const fromDir = fromFile.includes("/") ? fromFile.slice(0, fromFile.lastIndexOf("/")) : "";
   if (specifier.startsWith("./") || specifier.startsWith("../")) {

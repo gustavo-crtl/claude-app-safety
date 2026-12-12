@@ -28,3 +28,9 @@ export function cleanup(root) {
 export function sideOf(inventory, path) {
   return inventory.files.find((file) => file.path === path)?.side;
 }
+
+// Fake keys are assembled at run time so this repository never contains a
+// string that looks like a real credential (GitHub push protection stays quiet).
+export const fakeStripeKey = () => ["sk", "live", "Zq9".repeat(10)].join("_");
+export const fakeOpenAiKey = () => `${"sk"}-proj-${"Ab3dE".repeat(8)}`;
+export const fakeAnthropicKey = () => `${"sk"}-ant-${"api03"}-${"Xy7".repeat(12)}`;
