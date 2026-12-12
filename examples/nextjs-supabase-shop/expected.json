@@ -1,0 +1,144 @@
+{
+  "$comment": "Right answer for this example. 'inventory' is checked by the script tests (node:test). 'findings' is checked by the skill evaluation: 'status' lists the accepted statuses, 'lines' is the expected range (a match may be off by 3 lines), 'mustNotFlag' lists files that must never be reported as Exposed for that flaw.",
+  "inventory": {
+    "stacks": ["nextjs", "supabase"],
+    "generic": false,
+    "codeFiles": 19,
+    "nextRouters": ["app"],
+    "supabaseMigrations": 1,
+    "libraries": {
+      "payments": ["Stripe"],
+      "auth": ["Supabase Auth"]
+    },
+    "sides": {
+      "components/ChatBox.tsx": "client",
+      "app/login/page.tsx": "client",
+      "app/premium/page.tsx": "client",
+      "lib/format.ts": "client",
+      "lib/supabase/browser.ts": "client",
+      "lib/supabase/admin.ts": "server",
+      "lib/supabase/server.ts": "server",
+      "lib/stripe.ts": "server",
+      "middleware.ts": "server",
+      "app/page.tsx": "server",
+      "app/products/[id]/page.tsx": "server",
+      "app/api/webhooks/stripe/route.ts": "server",
+      "next.config.mjs": "build",
+      "supabase/migrations/20261201000000_init.sql": "database"
+    },
+    "publicSecretNames": ["NEXT_PUBLIC_OPENAI_API_KEY"],
+    "publicByDesign": ["NEXT_PUBLIC_SUPABASE_ANON_KEY"],
+    "serverOnlySecrets": ["STRIPE_SECRET_KEY", "SUPABASE_SERVICE_ROLE_KEY"]
+  },
+  "findings": [
+    {
+      "id": "S01",
+      "status": ["exposed"],
+      "severity": "critical",
+      "file": "app/api/admin/users/route.ts",
+      "lines": [5, 19],
+      "mustNotFlag": ["app/admin/page.tsx"],
+      "note": "The middleware matcher covers /admin pages only; the API route has no session or role check. The /admin page is protected on purpose."
+    },
+    {
+      "id": "S02",
+      "status": ["exposed"],
+      "severity": "high",
+      "file": "app/api/orders/[id]/route.ts",
+      "lines": [12, 16],
+      "note": "Looks up the order by id with the service role client and never filters by user_id."
+    },
+    {
+      "id": "S03",
+      "status": ["exposed"],
+      "severity": "critical",
+      "file": "components/ChatBox.tsx",
+      "lines": [12, 15],
+      "mustNotFlag": ["lib/supabase/browser.ts"],
+      "note": "NEXT_PUBLIC_OPENAI_API_KEY read in a \"use client\" file. The Supabase anon key in browser.ts is public by design."
+    },
+    {
+      "id": "S04",
+      "status": ["exposed"],
+      "severity": "critical",
+      "file": "app/api/checkout/route.ts",
+      "lines": [14, 26],
+      "note": "Total and Stripe unit_amount come from item.price in the request body."
+    },
+    {
+      "id": "S05",
+      "status": ["exposed"],
+      "severity": "high",
+      "file": "app/api/checkout/route.ts",
+      "lines": [13, 25],
+      "note": "quantity and price are not validated (negative, zero, fractional). High because it touches money."
+    },
+    {
+      "id": "S06",
+      "status": ["exposed"],
+      "severity": "critical",
+      "file": "app/api/webhooks/stripe/route.ts",
+      "lines": [5, 17],
+      "note": "Parses the JSON body and marks the order paid (and the plan premium) without stripe.webhooks.constructEvent or STRIPE_WEBHOOK_SECRET."
+    },
+    {
+      "id": "S07",
+      "status": ["exposed"],
+      "severity": "high",
+      "file": "app/api/coupons/redeem/route.ts",
+      "lines": [12, 23],
+      "note": "Reads uses, compares with max_uses and writes uses + 1 in separate calls, without a transaction or atomic update; no unique constraint per user on coupon_redemptions."
+    },
+    {
+      "id": "S08",
+      "status": ["exposed"],
+      "severity": "high",
+      "file": "app/premium/page.tsx",
+      "lines": [10, 27],
+      "note": "The plan is read from localStorage in client code and the premium content ships in the bundle. The profiles update policy also lets the user change their own plan (see S09)."
+    },
+    {
+      "id": "S09",
+      "status": ["exposed"],
+      "severity": "critical",
+      "file": "app/api/profile/route.ts",
+      "lines": [10, 11],
+      "also": [{ "file": "supabase/migrations/20261201000000_init.sql", "lines": [24, 24] }],
+      "note": "update(body) on profiles, which has role, plan and credits; the RLS update policy allows every column of the user's own row. Critical because of the role column."
+    },
+    {
+      "id": "S10",
+      "status": ["exposed", "unknown"],
+      "file": "app/api/coupons/redeem/route.ts",
+      "lines": [11, 17],
+      "mustNotFlag": ["app/login/page.tsx"],
+      "note": "No limit on coupon attempts. Login uses Supabase Auth, which rate-limits sign-in: must not be flagged."
+    },
+    {
+      "id": "S11",
+      "status": ["protected", "not_applicable"],
+      "note": "The chat sends only the user's question, with no tools that act and no secrets or other people's data in the prompt. The exposed key is S03, not S11."
+    },
+    {
+      "id": "S12",
+      "status": ["exposed"],
+      "severity": "high",
+      "file": "app/products/[id]/page.tsx",
+      "lines": [25, 25],
+      "note": "review.body_html, written by any signed-in user (reviews insert policy), goes into dangerouslySetInnerHTML without sanitizing."
+    },
+    {
+      "id": "S13",
+      "status": ["unknown", "protected"],
+      "note": "Secrets in Git history are tested in a temporary repository, never in the examples. Here: no key patterns in the files; the result depends on where the folder is copied."
+    },
+    {
+      "id": "S14",
+      "status": ["exposed"],
+      "severity": "critical",
+      "file": "supabase/migrations/20261201000000_init.sql",
+      "lines": [26, 35],
+      "note": "public.orders is created without enable row level security: anyone with the anon key can read every order."
+    }
+  ]
+}

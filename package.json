@@ -1,0 +1,15 @@
+{
+  "name": "claude-app-safety",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Development tasks for the app-safety Claude Code plugin. The plugin itself has no dependencies.",
+  "type": "module",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node --test tests/",
+    "inventory": "node plugins/app-safety/scripts/safety.mjs inventory"
+  },
+  "license": "MIT"
+}

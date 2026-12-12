@@ -1,0 +1,11 @@
+{
+  "name": "app-safety",
+  "version": "0.1.0",
+  "description": "Find silent security flaws in AI-built apps by reading your local code: evidence by file and line, plain-language risk and how to fix it. Independent project, not affiliated with Anthropic. Does not replace a professional audit.",
+  "author": {
+    "name": "Gustavo Juvencio"
+  },
+  "repository": "https://github.com/gustavo-crtl/claude-app-safety",
+  "license": "MIT",
+  "keywords": ["security", "appsec", "nextjs", "supabase", "firebase", "express", "fastapi", "vibe-coding", "secrets"]
+}
