@@ -77,11 +77,31 @@ To measure the skill on an example, copy it to a folder outside this repository
 node tests/eval/compare.mjs <copy>/.safety/YYYY-MM-DD-safety.json examples/<name>/expected.json
 ```
 
+## Part of a series
+
+Three Claude Code plugins for people building with AI, one for each moment:
+
+| Moment | Plugin | Question |
+|---|---|---|
+| Before you start | [claude-site-builder](https://github.com/gustavo-crtl/claude-site-builder) | What should I use for each part, and what does it cost? |
+| While you build | [claude-dev-explained](https://github.com/gustavo-crtl/claude-dev-explained) | What is this thing the AI created in my project? |
+| Before you launch | claude-app-safety (this one) | Is there a gap that will get me in trouble? |
+
 ## Português
 
 Plugin do Claude Code que lê o código do **seu próprio** projeto e aponta 14 falhas silenciosas de segurança, com arquivo, linha, risco em português simples e a correção. Em desenvolvimento (v0.1): a skill, as 14 verificações, os três agentes revisores e o script de inventário funcionam, e os cinco exemplos (Next.js + Supabase, Express, Vite + Firebase, FastAPI e um app sem falhas) passam no gabarito.
 
 Projeto independente, sem vínculo com a Anthropic. Não substitui uma auditoria de segurança profissional. Só lê o seu código local e pode deixar passar falhas.
+
+### Parte de uma série
+
+Três plugins do Claude Code para quem cria com IA, um para cada momento:
+
+| Momento | Plugin | Pergunta |
+|---|---|---|
+| Antes de começar | [claude-site-builder](https://github.com/gustavo-crtl/claude-site-builder) | O que usar em cada parte e quanto custa? |
+| Durante | [claude-dev-explained](https://github.com/gustavo-crtl/claude-dev-explained) | O que é isso que a IA criou no meu projeto? |
+| Antes de lançar | claude-app-safety (este) | Tem alguma brecha que vai me dar problema? |
 
 ## License
 
