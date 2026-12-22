@@ -45,6 +45,27 @@ export function readImports(source) {
   return [...specifiers];
 }
 
+/**
+ * An .astro file has two halves: the --- frontmatter runs on the server, while
+ * <script> blocks and components with a client:* directive go to the browser.
+ */
+export function readAstroImports(source) {
+  const frontmatter = source.match(/^\s*---\r?\n([\s\S]*?)\r?\n---/);
+  const setup = frontmatter ? frontmatter[1] : "";
+  const template = (frontmatter ? source.slice(frontmatter[0].length) : source).replace(/<!--[\s\S]*?-->/g, "");
+
+  const client = new Set();
+  for (const [, attributes, body] of template.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {
+    const src = attributes.match(/\bsrc\s*=\s*["']([^"']+)["']/);
+    if (src) client.add(src[1]);
+    for (const specifier of readImports(body)) client.add(specifier);
+  }
+  for (const { specifier, names } of readNamedImports(setup)) {
+    if (names.some((name) => new RegExp(`<${name.replace(/\$/g, "\\$")}\\b[^<]*?\\sclient:(load|idle|visible|media|only)\\b`).test(template))) client.add(specifier);
+  }
+  return { client: [...client], server: readImports(setup).filter((specifier) => !client.has(specifier)) };
+}
+
 function relativeToPackage(file, pkg) {
   return pkg.dir ? file.slice(pkg.dir.length + 1) : file;
 }
@@ -197,6 +218,7 @@ export function classifyFiles(files, packages, stacks, readSource) {
   const fileSet = new Set(files);
   const entries = new Map();
   const importsOf = new Map();
+  const astroImports = [];
 
   for (const file of codeFiles) {
     const pkg = packageForFile(packages, file);
@@ -209,6 +231,12 @@ export function classifyFiles(files, packages, stacks, readSource) {
         .map((specifier) => resolveImport(specifier, file, pkg, fileSet))
         .filter(Boolean);
       importsOf.set(file, resolved);
+    } else if (extensionOf(file) === ".astro") {
+      const halves = readAstroImports(readSource(file) ?? "");
+      for (const side of ["client", "server"]) {
+        const targets = halves[side].map((specifier) => resolveImport(specifier, file, pkg, fileSet)).filter(Boolean);
+        astroImports.push({ file, side, targets });
+      }
     }
   }
 
@@ -216,9 +244,8 @@ export function classifyFiles(files, packages, stacks, readSource) {
   const propagate = (side, canOverride) => {
     const queue = codeFiles.filter((file) => entries.get(file).side === side);
     const seen = new Set(queue);
-    while (queue.length) {
-      const file = queue.shift();
-      for (const target of importsOf.get(file) || []) {
+    const reach = (file, targets) => {
+      for (const target of targets) {
         const entry = entries.get(target);
         if (!entry || seen.has(target)) continue;
         if (canOverride(entry)) {
@@ -227,11 +254,26 @@ export function classifyFiles(files, packages, stacks, readSource) {
           queue.push(target);
         }
       }
+    };
+    for (const half of astroImports) if (half.side === side) reach(half.file, half.targets);
+    while (queue.length) {
+      const file = queue.shift();
+      reach(file, importsOf.get(file) || []);
     }
   };
   propagate("client", (entry) => entry.pending || (!entry.fixed && entry.side === "server"));
   propagate("both", (entry) => entry.pending);
   propagate("server", (entry) => entry.pending);
+
+  // Mockups and notes in docs/ are not part of the app when nothing reaches
+  // them. Without a known stack, docs/ may be the site itself (GitHub Pages).
+  if (stacks.length) {
+    for (const [file, entry] of entries) {
+      if (entry.pending && /^docs?\//.test(relativeToPackage(file, packageForFile(packages, file)))) {
+        entries.set(file, { side: "docs", reason: "documentation folder, not reached by the app" });
+      }
+    }
+  }
 
   return codeFiles.map((file) => {
     const { side, reason, via } = entries.get(file);

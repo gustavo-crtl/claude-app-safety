@@ -45,3 +45,18 @@ test("unknown command or option exits with code 2", () => {
   assert.equal(spawnSync(process.execPath, [SCRIPT, "inventory", "--url", "x"]).status, 2);
   assert.equal(spawnSync(process.execPath, [SCRIPT, "inventory", "--max-commits", "0"]).status, 2);
 });
+
+test("--legal adds the legal evidence and one sentence to the summary", () => {
+  const root = makeProject({
+    "package.json": { dependencies: { next: "15.0.0" } },
+    "app/layout.tsx": '<Script src="https://connect.facebook.net/en_US/fbevents.js" />',
+  });
+  try {
+    const outFile = join(root, ".safety", "inventory.json");
+    const stdout = execFileSync(process.execPath, [SCRIPT, "inventory", "--root", root, "--out", outFile, "--no-git", "--legal"], { encoding: "utf8" });
+    assert.match(stdout, /Git: skipped\. Legal: 1 trackers, no cookie banner, 0 files with forms\.$/m);
+    assert.equal(JSON.parse(readFileSync(outFile, "utf8")).legal.trackers[0].name, "Meta Pixel");
+  } finally {
+    cleanup(root);
+  }
+});

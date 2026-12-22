@@ -24,6 +24,16 @@ test("a perfect report passes, with line tolerance of 3", () => {
   assert.equal(result.statusAccuracy, 1);
 });
 
+test("only the checks of the report's mode count, and a missing key is an error", () => {
+  const both = { findings: [...expected.findings, { id: "L02", status: ["exposed"], severity: "medium", file: "Banner.astro", lines: [3, 3] }] };
+  const banner = { id: "L02", status: "exposed", file: "Banner.astro", line: 3 };
+  assert.deepEqual(compare({ mode: "legal", findings: [banner] }, both).rows.map((row) => row.id), ["L02"]);
+  assert.equal(compare({ mode: "all", findings: [banner] }, both).rows.length, 5);
+  assert.equal(compare({ findings: [] }, both).rows.length, 4);
+  assert.throws(() => compare({ mode: "all", findings: [] }, expected), /No answer key/);
+  assert.throws(() => compare({ mode: "other", findings: [] }, both), /Unknown mode/);
+});
+
 test("a wrong line, a forbidden file and an exposed where none is accepted all count", () => {
   const result = compare({ findings: [
     { id: "S01", status: "exposed", file: "app/admin/page.tsx", line: 1 },

@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { buildInventory } from "../plugins/app-safety/scripts/lib/inventory.mjs";
-import { readDirective, readImports } from "../plugins/app-safety/scripts/lib/classify.mjs";
+import { readAstroImports, readDirective, readImports } from "../plugins/app-safety/scripts/lib/classify.mjs";
 import { cleanup, makeProject, sideOf } from "./helpers.mjs";
 
 function inventoryOf(files) {
@@ -117,4 +117,69 @@ test("FastAPI, Astro, Supabase functions and test files", () => {
   assert.equal(sideOf(inventory, "web/src/pages/index.astro"), "both");
   assert.equal(sideOf(inventory, "web/src/pages/api/contact.ts"), "server");
   assert.equal(sideOf(inventory, "web/supabase/functions/send/index.ts"), "server");
+});
+
+test("Astro: <script> and client:* islands go to the browser, frontmatter stays on the server", () => {
+  const page = [
+    "---",
+    'import Chart from "../components/Chart";',
+    'import Badge from "../components/Badge";',
+    'import { posts } from "../lib/posts";',
+    "---",
+    '<!-- <script>import "../scripts/old";</script> -->',
+    "<Badge /><Chart",
+    "  data={posts.map((post) => post.id)}",
+    "  client:visible",
+    "/>",
+    '<script>import "../scripts/home";</script>',
+    '<script src="../scripts/menu.ts"></script>',
+  ].join("\n");
+  assert.deepEqual(readAstroImports(page), {
+    client: ["../scripts/home", "../scripts/menu.ts", "../components/Chart"],
+    server: ["../components/Badge", "../lib/posts"],
+  });
+
+  const inventory = inventoryOf({
+    "package.json": { dependencies: { astro: "5.0.0" } },
+    "src/pages/index.astro": page,
+    "src/components/Chart.tsx": 'import { format } from "../lib/format";',
+    "src/components/Badge.tsx": "",
+    "src/lib/format.ts": "",
+    "src/lib/posts.ts": 'import { format } from "./format";\nimport { load } from "./load";',
+    "src/lib/load.ts": "",
+    "src/scripts/home.ts": "",
+    "src/scripts/menu.ts": "",
+    "src/scripts/old.ts": "",
+  });
+  const sides = Object.fromEntries(inventory.files.map((file) => [file.path, file.side]));
+  assert.deepEqual(sides, {
+    "src/pages/index.astro": "both",
+    "src/components/Chart.tsx": "client",
+    "src/components/Badge.tsx": "server",
+    // Used by the island and by the frontmatter: the browser wins.
+    "src/lib/format.ts": "client",
+    "src/lib/posts.ts": "server",
+    "src/lib/load.ts": "server",
+    "src/scripts/home.ts": "client",
+    "src/scripts/menu.ts": "client",
+    "src/scripts/old.ts": "unknown",
+  });
+});
+
+test("docs/: mockups leave the raw HTML list, unless the app uses them or there is no known stack", () => {
+  const mockup = "<script>panel.innerHTML = tabs;</script>";
+  const known = inventoryOf({
+    "package.json": { dependencies: { next: "15.0.0" } },
+    "docs/mockup.html": mockup,
+    "docs/shared.ts": "el.innerHTML = value;",
+    "components/Panel.tsx": '"use client";\nimport { shared } from "../docs/shared";',
+  });
+  assert.equal(sideOf(known, "docs/mockup.html"), "docs");
+  assert.equal(sideOf(known, "docs/shared.ts"), "client");
+  assert.deepEqual(known.rawHtml.map((sink) => sink.file), ["docs/shared.ts"]);
+  assert.equal(known.summary.codeFiles, 2);
+
+  const site = inventoryOf({ "docs/index.html": mockup });
+  assert.equal(sideOf(site, "docs/index.html"), "unknown");
+  assert.equal(site.rawHtml.length, 1);
 });

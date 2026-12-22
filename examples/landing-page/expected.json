@@ -1,0 +1,171 @@
+{
+  "$comment": "Right answer for this example. 'inventory' is checked by the script tests (node:test). 'findings' is checked by the skill evaluation: 'status' lists the accepted statuses, 'lines' is the expected range (a match may be off by 3 lines), 'also' lists other accepted places, 'mustNotFlag' lists files that must never be reported as Exposed for that flaw. The gaps are the legal ones (L01 to L07): any Exposed security finding is a false positive.",
+  "inventory": {
+    "stacks": ["supabase", "astro"],
+    "generic": false,
+    "codeFiles": 12,
+    "routeCount": 4,
+    "useSubagents": false,
+    "libraries": {"payments": ["Stripe"], "validation": ["Zod"], "rateLimit": ["Upstash Ratelimit"]},
+    "sides": {
+      "src/scripts/banner.ts": "client",
+      "src/scripts/lead.ts": "client",
+      "src/lib/server.ts": "server",
+      "src/pages/api/lead.ts": "server"
+    },
+    "publicSecretNames": [],
+    "webhooks": [],
+    "tablesWithoutRls": [],
+    "rawHtml": [],
+    "secretsInFiles": 0,
+    "legal": {
+      "trackers": ["ads Meta Pixel src/layouts/Base.astro:25", "analytics Google Analytics src/layouts/Base.astro:13"],
+      "banners": ["src/components/CookieBanner.astro accept"],
+      "recurringCharge": true,
+      "sensitiveFields": ["src/components/LeadForm.astro:5 cpf", "src/components/LeadForm.astro:6 birthdate"],
+      "preChecked": ["src/components/LeadForm.astro:8 marketing"],
+      "company": [],
+      "privacyPages": [],
+      "privacyLinks": ["src/components/Footer.astro:5"],
+      "billing": ["recurring-charge"]
+    }
+  },
+  "findings": [
+    {
+      "id": "S01",
+      "status": ["not_applicable"],
+      "note": "No admin area."
+    },
+    {
+      "id": "S02",
+      "status": ["not_applicable"],
+      "note": "No route takes an id."
+    },
+    {
+      "id": "S03",
+      "status": ["protected"],
+      "mustNotFlag": ["src/lib/server.ts", "src/layouts/Base.astro"],
+      "note": "Secret keys are read only in server code; the Google and Meta ids in the page are public by design."
+    },
+    {
+      "id": "S04",
+      "status": ["protected"],
+      "mustNotFlag": ["src/pages/api/assinar.ts"],
+      "note": "The price id comes from the server environment; the browser sends nothing."
+    },
+    {
+      "id": "S05",
+      "status": ["protected"],
+      "mustNotFlag": ["src/pages/api/lead.ts"],
+      "note": "The lead endpoint parses the body with Zod."
+    },
+    {
+      "id": "S06",
+      "status": ["not_applicable", "unknown"],
+      "note": "There is no webhook in the code."
+    },
+    {
+      "id": "S07",
+      "status": ["not_applicable"],
+      "note": "No counter, coupon or balance."
+    },
+    {
+      "id": "S08",
+      "status": ["not_applicable", "unknown"],
+      "note": "The lessons are sent by e-mail; no paid area in the code."
+    },
+    {
+      "id": "S09",
+      "status": ["protected", "not_applicable"],
+      "mustNotFlag": ["src/pages/api/lead.ts"],
+      "note": "The insert lists each column; there are no accounts or roles."
+    },
+    {
+      "id": "S10",
+      "status": ["protected", "not_applicable"],
+      "mustNotFlag": ["src/pages/api/lead.ts", "src/pages/api/assinar.ts"],
+      "note": "No login, codes or paid calls; even so, both public endpoints are limited by IP."
+    },
+    {
+      "id": "S11",
+      "status": ["not_applicable"],
+      "note": "No AI."
+    },
+    {
+      "id": "S12",
+      "status": ["not_applicable", "protected"],
+      "note": "No raw HTML and no user content on the pages."
+    },
+    {
+      "id": "S13",
+      "status": ["unknown", "protected"],
+      "note": "No key patterns in the files; the result depends on where the folder is copied."
+    },
+    {
+      "id": "S14",
+      "status": ["protected"],
+      "mustNotFlag": ["supabase/migrations/20261201000000_init.sql"],
+      "note": "RLS is on with no policy; only the server writes."
+    },
+    {
+      "id": "L01",
+      "status": ["exposed"],
+      "severity": "high",
+      "file": "src/layouts/Base.astro",
+      "lines": [20,28],
+      "note": "The Meta pixel loads on every page view; nothing reads the banner's choice."
+    },
+    {
+      "id": "L02",
+      "status": ["exposed"],
+      "severity": "medium",
+      "file": "src/components/CookieBanner.astro",
+      "lines": [1,4],
+      "note": "The banner has only 'Aceitar'."
+    },
+    {
+      "id": "L03",
+      "status": ["exposed"],
+      "severity": "high",
+      "file": "src/components/LeadForm.astro",
+      "lines": [7,10],
+      "note": "The marketing box starts ticked and also covers sharing with partners, which raises the severity."
+    },
+    {
+      "id": "L04",
+      "status": ["exposed"],
+      "severity": "medium",
+      "file": "src/components/LeadForm.astro",
+      "lines": [5,6],
+      "also": [{"file": "src/pages/api/lead.ts", "lines": [7,8]},{"file": "src/pages/api/lead.ts", "lines": [20,26]}],
+      "note": "CPF and birth date are stored and never used."
+    },
+    {
+      "id": "L05",
+      "status": ["exposed"],
+      "severity": "medium",
+      "file": "src/components/Footer.astro",
+      "lines": [1,7],
+      "also": [{"file": "src/pages/index.astro", "lines": [9,17]}],
+      "note": "The page sells a subscription and shows no business name, CNPJ, address or contact."
+    },
+    {
+      "id": "L06",
+      "status": ["exposed"],
+      "severity": "high",
+      "file": "src/pages/index.astro",
+      "lines": [9,17],
+      "also": [{"file": "src/pages/api/assinar.ts", "lines": [9,11]}],
+      "note": "The price does not say that it is monthly or renews, and there is no way to cancel."
+    },
+    {
+      "id": "L07",
+      "status": ["exposed"],
+      "severity": "high",
+      "file": "src/components/Footer.astro",
+      "lines": [5,5],
+      "also": [{"file": "src/components/LeadForm.astro", "lines": [1,11]}],
+      "note": "The footer links to a privacy policy page that does not exist."
+    }
+  ]
+}

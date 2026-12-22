@@ -1,0 +1,20 @@
+{
+  "name": "landing-page",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Example with privacy and consumer-law gaps on purpose, for the app-safety plugin. Never installed or run.",
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build"
+  },
+  "dependencies": {
+    "@astrojs/node": "^9.0.0",
+    "@supabase/supabase-js": "^2.47.0",
+    "@upstash/ratelimit": "^2.0.5",
+    "@upstash/redis": "^1.34.3",
+    "astro": "^5.1.0",
+    "stripe": "^17.4.0",
+    "zod": "^3.24.1"
+  }
+}

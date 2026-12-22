@@ -23,7 +23,7 @@ const SANITIZERS = /\bDOMPurify\.sanitize\(|\bsanitizeHtml\(|\bsanitize\(|\bblea
 export function collectRawHtml(classified, readSource) {
   const sinks = [];
   for (const { path: file, side } of classified) {
-    if (["database", "build", "test"].includes(side)) continue;
+    if (["database", "build", "test", "docs"].includes(side)) continue;
     const source = readSource(file);
     if (source === null) continue;
     const lineOf = lineFinder(source);

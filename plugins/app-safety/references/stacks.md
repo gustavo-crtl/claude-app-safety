@@ -2,6 +2,8 @@
 
 The inventory already classifies every file (`files[].side`). Use this page to
 understand the classification and to judge the cases it marks `unknown` or `both`.
+Files marked `docs` sit in a `docs/` folder that the app does not reach: secrets
+in them still count for flaw 13, but they are not app code.
 
 | Stack | Runs on the server | Ships to the browser | Public env prefix | Usual guards |
 |-------|--------------------|----------------------|-------------------|--------------|

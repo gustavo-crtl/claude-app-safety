@@ -6,6 +6,8 @@
 //     and never on a mustNotFlag file
 //   - line within +-3 of the expected range
 //
+// Only the checks of the report's mode count: security (S), legal (L) or all.
+//
 //   node tests/eval/compare.mjs <report.json> <expected.json>
 import { readFileSync } from "node:fs";
 
@@ -23,10 +25,18 @@ function lineMatches(finding, expected) {
   }));
 }
 
+const GROUPS = { security: ["S"], legal: ["L"], all: ["S", "L"] };
+
 export function compare(report, expectedFile) {
   const byId = new Map(report.findings.map((finding) => [finding.id, finding]));
+  const mode = report.mode ?? "security"; // reports before v0.2 have no mode
+  if (!GROUPS[mode]) throw new Error(`Unknown mode in the report: ${mode}`);
+  const answers = expectedFile.findings.filter((expected) => GROUPS[mode].includes(expected.id[0]));
+  for (const letter of GROUPS[mode]) {
+    if (!answers.some((expected) => expected.id[0] === letter)) throw new Error(`No answer key for the ${letter} checks (mode ${mode})`);
+  }
   const rows = [];
-  for (const expected of expectedFile.findings) {
+  for (const expected of answers) {
     const finding = byId.get(expected.id);
     const status = finding?.status ?? "missing";
     const statusOk = expected.status.includes(status);
@@ -50,6 +60,7 @@ export function compare(report, expectedFile) {
   const critical = mustBeExposed.filter((row) => row.critical);
   const criticalFound = critical.filter((row) => row.got === "exposed" && row.lineOk);
   return {
+    mode,
     rows,
     recallAll: mustBeExposed.length ? found.length / mustBeExposed.length : 1,
     recallCritical: critical.length ? criticalFound.length / critical.length : 1,
@@ -69,8 +80,9 @@ function main() {
     const mark = row.statusOk && row.lineOk && !row.falsePositive ? "ok  " : "FAIL";
     console.log(`${mark} ${row.id} expected=${row.expected} got=${row.got}${row.lineOk ? "" : " (line off)"}${row.falsePositive ? " (false positive)" : ""} ${row.file}`);
   }
+  console.log(`\nMode: ${result.mode} (${result.rows.length} checks)`);
   const percent = (value) => `${Math.round(value * 100)}%`;
-  console.log(`\nExposed found: ${percent(result.recallAll)} (target >= 90%)`);
+  console.log(`Exposed found: ${percent(result.recallAll)} (target >= 90%)`);
   console.log(`Critical found: ${percent(result.recallCritical)} (target 100%)`);
   console.log(`False positives: ${result.falsePositives.length ? result.falsePositives.join(", ") : "none"} (target none)`);
   console.log(`Checks right: ${percent(result.statusAccuracy)}`);

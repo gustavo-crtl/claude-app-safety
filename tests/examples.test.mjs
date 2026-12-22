@@ -77,21 +77,42 @@ const CHECKS = {
   firebaseRules: (inv, value) => assert.deepEqual(inv.database.firebaseRules.map((rule) => `${rule.file}:${rule.line}:${rule.kind}`), value),
 };
 
+// The legal part of the inventory, in short strings that are easy to read in the key.
+const LEGAL = {
+  trackers: (legal) => legal.trackers.map((item) => `${item.kind} ${item.name} ${item.file}:${item.line}`),
+  banners: (legal) => legal.consent.banners.map((item) => [item.file, item.accept.length && "accept", item.reject.length && "reject"].filter(Boolean).join(" ")),
+  recurringCharge: (legal) => legal.sells.recurringCharge,
+  sensitiveFields: (legal) => legal.forms.flatMap((form) => form.fields.filter((field) => field.sensitive).map((field) => `${form.file}:${field.line} ${field.kind}`)),
+  preChecked: (legal) => legal.forms.flatMap((form) => form.checkboxes.filter((box) => box.preCheckedLine).map((box) => [`${form.file}:${box.line}`, ...box.purposes].join(" "))),
+  company: (legal) => [...new Set(legal.company.filter((item) => !item.placeholder).map((item) => item.kind))].sort(),
+  privacyPages: (legal) => legal.pages.filter((page) => page.kind === "privacy").map((page) => page.file),
+  privacyLinks: (legal) => legal.links.filter((link) => link.kind === "privacy").map((link) => `${link.file}:${link.line}`),
+  billing: (legal) => [...new Set(legal.billing.map((item) => item.kind))].sort(),
+};
+CHECKS.legal = (inv, value) => {
+  for (const [key, expected] of Object.entries(value)) assert.deepEqual(LEGAL[key](inv.legal), expected, `legal.${key}`);
+};
+
+const ids = (letter, count) => Array.from({ length: count }, (_, i) => `${letter}${String(i + 1).padStart(2, "0")}`);
 const examples = readdirSync(EXAMPLES).filter((name) => existsSync(join(EXAMPLES, name, "expected.json")));
 
-test("every example has an answer key for all 14 checks", () => {
+test("every example has a key for the 14 security checks, and for the 7 legal ones or none", () => {
   assert.ok(examples.length >= 1);
   for (const name of examples) {
     const expected = JSON.parse(readFileSync(join(EXAMPLES, name, "expected.json"), "utf8"));
-    const ids = expected.findings.map((finding) => finding.id);
-    assert.deepEqual(ids, Array.from({ length: 14 }, (_, i) => `S${String(i + 1).padStart(2, "0")}`), name);
+    const found = expected.findings.map((finding) => finding.id);
+    assert.deepEqual(found, [...ids("S", 14), ...(expected.inventory.legal ? ids("L", 7) : [])], name);
+    for (const finding of expected.findings) {
+      const places = [finding, ...(finding.also || [])].map((place) => place.file).concat(finding.mustNotFlag || []).filter(Boolean);
+      for (const file of places) assert.ok(existsSync(join(EXAMPLES, name, file)), `${name} ${finding.id}: ${file}`);
+    }
   }
 });
 
 for (const name of examples) {
   const expected = JSON.parse(readFileSync(join(EXAMPLES, name, "expected.json"), "utf8")).inventory;
   test(`${name}: inventory matches expected.json`, () => {
-    const inventory = buildInventory(join(EXAMPLES, name), { git: false });
+    const inventory = buildInventory(join(EXAMPLES, name), { git: false, legal: Boolean(expected.legal) });
     for (const [key, value] of Object.entries(expected)) {
       assert.ok(CHECKS[key], `unknown key ${key} in ${name}/expected.json`);
       CHECKS[key](inventory, value);

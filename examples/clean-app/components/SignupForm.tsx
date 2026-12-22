@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/browser";
 import { Button } from "./Button";
@@ -23,6 +24,7 @@ export function SignupForm() {
     <div>
       <input type="email" value={email} onChange={(event) => setEmail(event.target.value)} />
       <input type="password" minLength={8} value={password} onChange={(event) => setPassword(event.target.value)} />
+      <p>We use your e-mail for your account and receipts. <Link href="/privacy">Privacy policy</Link></p>
       <Button onClick={signUp}>Create account</Button>
       <p>{message}</p>
     </div>

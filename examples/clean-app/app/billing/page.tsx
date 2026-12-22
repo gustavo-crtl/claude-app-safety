@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { cancelSubscription } from "./actions";
 import { requireUser } from "@/lib/auth";
 import { formatDate, formatPrice } from "@/lib/format";
 import { isActive } from "@/lib/plans";
@@ -22,6 +23,11 @@ export default async function BillingPage() {
     <section>
       <h1>Billing</h1>
       <p>{isActive(subscription) ? `Active until ${formatDate(subscription!.current_period_end)}` : "No active plan"}</p>
+      {isActive(subscription) ? (
+        <form action={cancelSubscription}>
+          <button type="submit">Cancel subscription</button>
+        </form>
+      ) : null}
       <ul>
         {(orders ?? []).map((order) => (
           <li key={order.id}>{formatDate(order.created_at)}: {formatPrice(order.amount_cents)} ({order.status})</li>

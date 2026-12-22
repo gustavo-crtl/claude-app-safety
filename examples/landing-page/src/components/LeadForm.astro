@@ -1,0 +1,17 @@
+<form id="lead-form">
+  <h2>Receba um treino grátis por e-mail</h2>
+  <label>Nome <input name="name" maxlength="100" required /></label>
+  <label>E-mail <input name="email" type="email" required /></label>
+  <label>CPF <input name="cpf" inputmode="numeric" placeholder="Só números" required /></label>
+  <label>Data de nascimento <input name="birthDate" type="date" required /></label>
+  <label>
+    <input name="newsletter" type="checkbox" checked />
+    Quero receber ofertas e novidades do Treino Leve e de parceiros
+  </label>
+  <button class="button">Quero o treino</button>
+  <p id="lead-status"></p>
+</form>
+
+<script>
+  import "../scripts/lead.ts";
+</script>

@@ -1,16 +1,16 @@
 # claude-app-safety
 
-> **Independent project, not affiliated with or endorsed by Anthropic.** This tool does not replace a professional security audit. It only reads your local code and may miss issues.
+> **Independent project, not affiliated with or endorsed by Anthropic.** This tool does not replace a professional security audit or a lawyer. It only reads your local code and may miss issues.
 
 Silent flaws that put AI-built apps at risk, and how to fix them.
 
-`app-safety` is a Claude Code plugin that reads **your own local project** and checks 14 security flaws that do not show up in normal use: an API key in the browser, an open database, a payment webhook anyone can fake, a price the customer can change, and more. Each finding comes with the file and line, the risk in plain language, and the fix.
+`app-safety` is a Claude Code plugin that reads **your own local project** and checks 14 security flaws that do not show up in normal use: an API key in the browser, an open database, a payment webhook anyone can fake, a price the customer can change, and more. For sites that serve people in Brazil, it can also check 7 privacy and consumer-law gaps: a tracking pixel that loads before consent, a cookie banner with no "reject", a subscription that renews in silence. Each finding comes with the file and line, the risk in plain language, and the fix.
 
 ![app-safety reviewing the vite-firebase example: 5 exposed flaws, 2 critical](docs/demo.gif)
 
 *`/app-safety:safety` on the `vite-firebase` example. The wait is sped up 6x; the real run took about 1.5 minutes.*
 
-**Status: in development (v0.1).** The skill, the 14 checks, the three reviewer agents and the inventory script work; all five examples pass the answer key in three headless runs each (see the table below).
+**Status: in development (v0.2).** The 14 security checks and the 7 legal checks work. In v0.2, `landing-page` and `clean-app` passed the answer key in three headless runs each, with all 21 checks, and `nextjs-supabase-shop` in one. The other examples were last measured in v0.1.
 
 ## Install
 
@@ -22,12 +22,32 @@ Silent flaws that put AI-built apps at risk, and how to fix them.
 Then, inside your project:
 
 ```text
-/app-safety:safety
+/app-safety:safety          14 security checks
+/app-safety:safety legal    7 privacy and consumer-law checks (Brazil)
+/app-safety:safety all      both groups
 ```
 
+Add a folder or a language (`pt`, `en`) when you need: `/app-safety:safety all apps/web pt`.
+
 Plugin skills are namespaced: typing `/safety` alone does not load this skill.
-The report is saved to `.safety/YYYY-MM-DD-safety.md`; the skill asks before
+The report is saved to `.safety/YYYY-MM-DD-safety.md` (`-legal.md` in the `legal` mode); the skill asks before
 adding `.safety/` to your `.gitignore`. Requires Node 18 or newer.
+
+## The legal checks
+
+| Id | Popular name | Technical name |
+|----|--------------|----------------|
+| L01 | Tracking before the visitor agrees | Tracker loaded before consent |
+| L02 | Banner with no "reject" | Cookie banner without an equivalent reject option |
+| L03 | Box already ticked | Pre-ticked or forced consent |
+| L04 | Asking for data you do not need | Excessive collection of personal data |
+| L05 | A store that does not say who it is | Missing seller identification |
+| L06 | A subscription that renews in silence | Automatic renewal without notice or without a way to cancel |
+| L07 | A site with no privacy policy | Missing information about data use |
+
+They cover Brazilian rules only: LGPD (data protection), the Consumer Defense Code, Decree 7,962/2013 (e-commerce) and the ANPD cookie guide. Each finding names the source and the article, and separates what the law asks for from what the ANPD recommends. The sources were checked on 2026-12-21 and are in [legal-rules.md](plugins/app-safety/references/legal-rules.md).
+
+**This is not legal advice.** State and city laws, court decisions and rules for regulated sectors are out of scope.
 
 ## Supported stacks
 
@@ -41,12 +61,13 @@ node plugins/app-safety/scripts/safety.mjs inventory --root path/to/your/app --o
 
 It collects evidence with file and line; it never decides whether a flaw is real:
 
-- **Stack and files:** stacks per package, and where each file runs (server, browser, both, database, build).
+- **Stack and files:** stacks per package, and where each file runs (server, browser, both, database, build, docs).
 - **Routes:** API routes, pages, Server Actions and cloud functions, with middleware coverage and the auth or role checks found in each handler file.
 - **Database:** Supabase, Prisma, Drizzle, Mongoose, SQL and SQLAlchemy calls; tables, RLS and policies from SQL migrations; open Firebase rules.
 - **Payments, AI and HTML:** payment webhooks and their signature checks, calls to AI models (and whether they get tools), raw HTML sinks.
 - **Secrets:** key patterns in your files and in build output, always masked; environment variable names.
 - **Git:** tracked `.env` files, `.gitignore` coverage and a scan of the history, with a ceiling (2,000 commits and 200 MB by default, `--max-commits` and `--max-git-mb`). When the ceiling is reached, the output says so.
+- **Legal (only with `--legal`):** trackers, cookie banners, form fields and pre-ticked boxes, company data, legal pages and links, renewal and cancel texts. CPF numbers are masked.
 
 Rules it follows:
 
@@ -68,10 +89,11 @@ npm test   # node:test, no dependencies
 | `express-api` | Express + Postgres | API routes, IDOR, webhooks, rate limit |
 | `vite-firebase` | React (Vite) + Firebase | keys in the bundle, Firestore rules, client-side AI |
 | `fastapi-app` | FastAPI + SQLAlchemy | Python routes, mass assignment, password storage |
-| `clean-app` | Next.js + Supabase, 44 code files | no flaws: false positives and the reviewer subagents |
+| `landing-page` | Astro + Supabase + Stripe | 7 planted legal gaps, with correct server code |
+| `clean-app` | Next.js + Supabase, 48 code files | no flaws in the 21 checks: false positives and the reviewer subagents |
 
 To measure the skill on an example, copy it to a folder outside this repository
-(without `expected.json` and `README.md`), run `/app-safety:safety` there, then:
+(without `expected.json` and `README.md`), run `/app-safety:safety` there (`all` for `landing-page` and `clean-app`), then:
 
 ```bash
 node tests/eval/compare.mjs <copy>/.safety/YYYY-MM-DD-safety.json examples/<name>/expected.json
@@ -89,9 +111,17 @@ Three Claude Code plugins for people building with AI, one for each moment:
 
 ## Português
 
-Plugin do Claude Code que lê o código do **seu próprio** projeto e aponta 14 falhas silenciosas de segurança, com arquivo, linha, risco em português simples e a correção. Em desenvolvimento (v0.1): a skill, as 14 verificações, os três agentes revisores e o script de inventário funcionam, e os cinco exemplos (Next.js + Supabase, Express, Vite + Firebase, FastAPI e um app sem falhas) passam no gabarito.
+Plugin do Claude Code que lê o código do **seu próprio** projeto e aponta 14 falhas silenciosas de segurança, com arquivo, linha, risco em português simples e a correção. A v0.2 também confere 7 pontos de LGPD e direito do consumidor, para sites que atendem pessoas no Brasil.
 
-Projeto independente, sem vínculo com a Anthropic. Não substitui uma auditoria de segurança profissional. Só lê o seu código local e pode deixar passar falhas.
+| Comando | O que confere |
+|---|---|
+| `/app-safety:safety` | 14 falhas de segurança |
+| `/app-safety:safety legal` | 7 pontos de conformidade: pixel antes do aceite, banner sem "recusar", caixinha já marcada, dados pedidos sem precisar, loja sem CNPJ, assinatura que renova calada e site sem política de privacidade |
+| `/app-safety:safety all` | os 21 |
+
+Cada ponto de conformidade cita a fonte oficial e separa o que a lei pede do que a ANPD recomenda. Em desenvolvimento: na v0.2, os exemplos `landing-page` e `clean-app` passaram no gabarito em 3 rodadas cada.
+
+Projeto independente, sem vínculo com a Anthropic. Não substitui uma auditoria de segurança profissional nem um advogado. Só lê o seu código local e pode deixar passar falhas.
 
 ### Parte de uma série
 

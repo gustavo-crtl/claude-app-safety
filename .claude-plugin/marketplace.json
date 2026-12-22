@@ -1,6 +1,6 @@
 {
   "name": "claude-app-safety",
-  "description": "Claude Code plugin that finds silent security flaws in AI-built apps by reading your local code, and shows how to fix them.",
+  "description": "Claude Code plugin that finds silent security flaws and Brazilian privacy and consumer-law gaps in AI-built apps by reading your local code, and shows how to fix them.",
   "owner": {
     "name": "Gustavo Juvencio"
   },
@@ -8,7 +8,7 @@
     {
       "name": "app-safety",
       "source": "./plugins/app-safety",
-      "description": "Reads your local project and reports 14 silent security flaws (exposed keys, open database, fake payment webhooks and more) with evidence and fixes. Independent project, not affiliated with Anthropic."
+      "description": "Reads your local project and reports 14 silent security flaws (exposed keys, open database, fake payment webhooks and more) and 7 privacy and consumer-law gaps for Brazil (LGPD, cookies, subscriptions), with evidence and fixes. Independent project, not affiliated with Anthropic."
     }
   ]
 }

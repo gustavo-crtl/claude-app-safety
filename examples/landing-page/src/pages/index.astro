@@ -1,0 +1,24 @@
+---
+import Base from "../layouts/Base.astro";
+import LeadForm from "../components/LeadForm.astro";
+---
+<Base title="Treino Leve: exercícios em casa">
+  <h1>Treine em casa, 15 minutos por dia</h1>
+  <p>Mais de 200 aulas em vídeo, para qualquer idade.</p>
+
+  <section id="preco">
+    <h2>Plano completo</h2>
+    <p class="price">R$ 29,90</p>
+    <ul>
+      <li>Todas as aulas</li>
+      <li>Aulas novas toda semana</li>
+    </ul>
+    <button id="subscribe" class="button">Assinar agora</button>
+  </section>
+
+  <LeadForm />
+</Base>
+
+<script>
+  import "../scripts/subscribe.ts";
+</script>

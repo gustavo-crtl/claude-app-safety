@@ -3,8 +3,8 @@
   "inventory": {
     "stacks": ["nextjs", "supabase"],
     "generic": false,
-    "codeFiles": 44,
-    "routeCount": 19,
+    "codeFiles": 48,
+    "routeCount": 21,
     "useSubagents": true,
     "libraries": {
       "payments": ["Stripe"],
@@ -35,7 +35,18 @@
       { "file": "lib/openai.ts", "side": "server", "providers": ["OpenAI"], "hasTools": false }
     ],
     "rawHtml": ["app/lessons/[id]/page.tsx:31"],
-    "secretsInFiles": 0
+    "secretsInFiles": 0,
+    "legal": {
+      "trackers": ["ads Meta Pixel components/AdsPixel.tsx:8"],
+      "banners": ["components/CookieBanner.tsx accept reject"],
+      "recurringCharge": true,
+      "sensitiveFields": [],
+      "preChecked": ["components/LoginForm.tsx:31"],
+      "company": ["address", "cnpj", "contact", "legal-name"],
+      "privacyPages": ["app/privacy/page.tsx"],
+      "privacyLinks": ["components/CookieBanner.tsx:38", "components/Footer.tsx:11", "components/SignupForm.tsx:27"],
+      "billing": ["cancel", "recurring-charge", "renewal-notice", "withdrawal"]
+    }
   },
   "findings": [
     {
@@ -96,7 +107,7 @@
       "id": "S10",
       "status": ["protected", "unknown"],
       "mustNotFlag": ["components/LoginForm.tsx"],
-      "note": "Login is Supabase Auth, which limits attempts; coupon attempts are limited by Upstash Ratelimit."
+      "note": "Login is Supabase Auth, which limits attempts; coupon attempts are limited by Upstash Ratelimit, and only the server can call redeem_coupon."
     },
     {
       "id": "S11",
@@ -120,6 +131,48 @@
       "status": ["protected"],
       "mustNotFlag": ["supabase/migrations/20261201000000_init.sql"],
       "note": "Every table has RLS; coupons and stripe_events have no policies on purpose (only the service role and the security definer function use them); the avatars bucket is private and per user."
+    },
+    {
+      "id": "L01",
+      "status": ["protected"],
+      "mustNotFlag": ["components/AdsPixel.tsx", "components/CookieBanner.tsx", "app/layout.tsx"],
+      "note": "The Meta pixel is rendered only when the saved choice is 'accepted'."
+    },
+    {
+      "id": "L02",
+      "status": ["protected"],
+      "mustNotFlag": ["components/CookieBanner.tsx"],
+      "note": "Accept and reject are the same Button, side by side, and the choice can be changed later."
+    },
+    {
+      "id": "L03",
+      "status": ["not_applicable", "protected"],
+      "mustNotFlag": ["components/LoginForm.tsx", "components/SignupForm.tsx"],
+      "note": "No marketing consent. The ticked box in the login form is 'remember my e-mail', not consent."
+    },
+    {
+      "id": "L04",
+      "status": ["protected"],
+      "mustNotFlag": ["components/SignupForm.tsx", "components/ProfileForm.tsx"],
+      "note": "Only e-mail and an optional name, both used."
+    },
+    {
+      "id": "L05",
+      "status": ["protected"],
+      "mustNotFlag": ["components/Footer.tsx"],
+      "note": "The footer has business name, CNPJ, address and e-mail."
+    },
+    {
+      "id": "L06",
+      "status": ["protected"],
+      "mustNotFlag": ["components/PriceTag.tsx", "app/billing/page.tsx", "app/api/checkout/route.ts"],
+      "note": "The price says that it renews, and the billing page has a cancel button."
+    },
+    {
+      "id": "L07",
+      "status": ["protected"],
+      "mustNotFlag": ["components/SignupForm.tsx", "app/privacy/page.tsx"],
+      "note": "The privacy page covers the topics of LGPD art. 9 and is linked in the footer and the sign-up form."
     }
   ]
 }

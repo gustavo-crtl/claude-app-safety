@@ -82,7 +82,8 @@ create policy "Users read own redemptions" on public.coupon_redemptions for sele
 
 -- One atomic statement: the uses < max_uses check and the increment cannot interleave,
 -- and the primary key stops the same user from redeeming twice.
-create function public.redeem_coupon(p_code text) returns integer
+-- Only the server can call it, so nobody skips the rate limit of the API route.
+create function public.redeem_coupon(p_code text, p_user_id uuid) returns integer
 language plpgsql security definer set search_path = public as $$
 declare
   v_coupon public.coupons;
@@ -93,11 +94,12 @@ begin
   if not found then
     raise exception 'coupon unavailable';
   end if;
-  insert into public.coupon_redemptions (coupon_id, user_id) values (v_coupon.id, auth.uid());
+  insert into public.coupon_redemptions (coupon_id, user_id) values (v_coupon.id, p_user_id);
   return v_coupon.discount_percent;
 end;
 $$;
-revoke execute on function public.redeem_coupon(text) from anon;
+revoke execute on function public.redeem_coupon(text, uuid) from public, anon, authenticated;
+grant execute on function public.redeem_coupon(text, uuid) to service_role;
 
 create table public.comments (
   id uuid primary key default gen_random_uuid(),

@@ -21,6 +21,7 @@ export function PriceTag({ cents, courseId }: { cents: number; courseId: string 
   return (
     <div>
       <strong>{formatPrice(cents)} per month</strong>
+      <p>Renews automatically every month until you cancel. Cancel any time on the Billing page. You have 7 days to withdraw and get a full refund: write to support@learnwithus.example.</p>
       <input placeholder="Coupon" value={couponCode} onChange={(event) => setCouponCode(event.target.value)} />
       <Button onClick={subscribe}>Subscribe</Button>
     </div>

@@ -12,11 +12,12 @@ import { collectDatabaseCalls, parseFirebaseRules, parseSqlSchema } from "./data
 import { collectWebhooks } from "./webhooks.mjs";
 import { collectAiCalls } from "./ai.mjs";
 import { collectRawHtml } from "./rawhtml.mjs";
+import { collectLegal } from "./legal.mjs";
 import { scanBuildOutputs, scanFilesForSecrets } from "./secrets.mjs";
 import { scanGit } from "./gitscan.mjs";
 
-export const INVENTORY_VERSION = 2;
-export const TOOL_VERSION = "0.1.0";
+export const INVENTORY_VERSION = 3;
+export const TOOL_VERSION = "0.2.0";
 
 function makeSourceReader(root) {
   const cache = new Map();
@@ -44,7 +45,7 @@ function countBy(items, key) {
 
 /**
  * @param {string} root absolute or relative path of the project to read
- * @param {{ now?: Date, git?: boolean, maxCommits?: number, maxGitMb?: number }} [options]
+ * @param {{ now?: Date, git?: boolean, legal?: boolean, maxCommits?: number, maxGitMb?: number }} [options]
  */
 export function buildInventory(root, options = {}) {
   const now = options.now || new Date();
@@ -63,7 +64,7 @@ export function buildInventory(root, options = {}) {
   const sqlFiles = files.filter((file) => file.path.endsWith(".sql")).map((file) => file.path);
   const rulesFiles = files.filter((file) => file.reason === "Firebase security rules").map((file) => file.path);
 
-  const sourceFiles = files.filter((file) => !["build", "test", "database"].includes(file.side));
+  const sourceFiles = files.filter((file) => !["build", "test", "database", "docs"].includes(file.side));
   const gitInfo = options.git === false ? { skipped: true } : scanGit(root, options);
 
   return {
@@ -78,7 +79,7 @@ export function buildInventory(root, options = {}) {
       codeFiles: sourceFiles.length,
       bySide: countBy(files, "side"),
       routes: routeData.routes.length,
-      // Above this the skill splits the work among the three reviewers.
+      // Above this the skill splits the work among the reviewers.
       useSubagents: sourceFiles.length > 40,
       gitHistoryTruncated: Boolean(gitInfo.history?.truncated),
     },
@@ -98,6 +99,7 @@ export function buildInventory(root, options = {}) {
     webhooks: collectWebhooks(routeData.routes, readSource),
     ai: collectAiCalls(files, readSource, detection.packageObjects),
     rawHtml: collectRawHtml(files, readSource),
+    ...(options.legal ? { legal: collectLegal(files, walked.files, detection.packages, readSource) } : {}),
     secrets: {
       inFiles: scanFilesForSecrets(sideOf, walked.files, readSource),
       inBuildOutput: walked.buildOutputs.length ? scanBuildOutputs(root, walked.buildOutputs) : null,

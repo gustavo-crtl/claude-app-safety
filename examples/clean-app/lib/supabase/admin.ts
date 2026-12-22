@@ -1,7 +1,7 @@
 import "server-only";
 import { createClient } from "@supabase/supabase-js";
 
-// Service role client: bypasses RLS. Used only by the Stripe webhook and admin routes,
+// Service role client: bypasses RLS. Used only by the Stripe webhook, coupon and admin routes,
 // after the caller has been verified.
 export const supabaseAdmin = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,

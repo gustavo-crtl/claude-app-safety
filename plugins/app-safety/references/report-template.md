@@ -1,7 +1,8 @@
 # Report template
 
 Two files, same date: `.safety/YYYY-MM-DD-safety.md` (for the person) and
-`.safety/YYYY-MM-DD-safety.json` (for tests and tools). If a report with that
+`.safety/YYYY-MM-DD-safety.json` (for tests and tools). The `legal` mode uses
+`YYYY-MM-DD-legal` for both. If a report with that
 name exists, add `-2`, `-3`.
 
 ## Finding object (reviewers return these; the JSON report lists them)
@@ -25,13 +26,14 @@ name exists, add `-2`, `-3`.
 
 | Field | Rule |
 |-------|------|
-| `id` | `S01` … `S14` |
+| `id` | `S01` … `S14` (security), `L01` … `L07` (legal) |
 | `status` | `exposed`, `protected`, `unknown` (Could not tell) or `not_applicable` |
-| `severity` | from the check file; adjust only where the check says so. `null` when not exposed |
+| `severity` | from the check file; adjust only where the check says so. `null` when not exposed. In legal findings it means risk, and `critical` does not exist |
 | `file`, `line`, `lines` | where the problem is (exposed) or where the protection is (protected). Paths relative to the project root, with `/`. `null` for not_applicable |
 | `evidence` | one or two sentences, with masked secrets |
 | `searched` | where the reviewer looked for the protection (required for exposed and not_applicable) |
 | `fix` | short fix for this code (exposed only) |
+| `source` | legal findings only: the source key and article, such as `lgpd, art. 9` (required for exposed) |
 | `also` | other places with the same flaw (optional) |
 | `missing`, `how_to_check` | for `unknown`: what was not in the code and how the person checks it themselves |
 
@@ -43,19 +45,22 @@ finding with the worst one in `file`/`line` and the others in `also`.
 ```json
 {
   "tool": "app-safety",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "date": "YYYY-MM-DD",
   "language": "pt",
+  "mode": "security",
   "project": "<folder name>",
   "stacks": ["nextjs", "supabase"],
   "codeFiles": 19,
   "counts": { "exposed": 0, "unknown": 0, "protected": 0, "not_applicable": 0 },
   "warnings": ["..."],
-  "findings": [ /* 14 finding objects, S01 to S14 */ ]
+  "findings": [ /* one finding object per check, in id order */ ]
 }
 ```
 
-Always 14 findings, one per check, even when not applicable.
+`mode` is `security` (14 findings, S01 to S14), `legal` (7, L01 to L07) or `all`
+(21, security first). Always one finding per check, even when not applicable.
+`counts` covers all the findings in the file.
 
 ## Markdown report (Portuguese example of the structure; translate the labels for English)
 
@@ -94,6 +99,34 @@ Resultado: <n> expostas (<n> críticas, <n> altas, ...), <n> sem resposta, <n> p
 ---
 <fixed footer from writing-rules.md, in the report language>
 ```
+
+## Markdown report with the legal checks
+
+- `legal` mode: title "Relatório de conformidade: <project>" ("Compliance report"),
+  same sections, and the labels below.
+- `all` mode: title "Relatório de segurança e conformidade: <project>"
+  ("Security and compliance report"). After the header, two parts: `## Segurança`
+  and `## Conformidade (LGPD e consumidor)`, each with its own result line and
+  the three sections as `###` headings.
+
+An exposed legal finding looks like this:
+
+```markdown
+### 1. Risco alto · <name_pt>
+- **Nome técnico:** <technical_pt> (<technical_en>)
+- **Onde:** `<file>:<line>`
+- **Por que importa:** <what the visitor or customer cannot see or choose, in plain words>
+- **Evidência:** <evidence>
+- **Base:** <"A lei pede" or "A ANPD recomenda">: <source and article, with the link from legal-rules.md>
+- **Correção:** <steps>
+```
+
+Legal status labels: PT "Falta corrigir", "Não deu para saber", "Em ordem no
+código", "Não se aplica"; EN "Needs fixing", "Could not tell", "In order in the
+code", "Not applicable". The JSON keeps the same `status` values. Risk labels: PT
+"Risco alto", "Risco médio", "Risco baixo"; EN "High risk", "Medium risk", "Low risk".
+
+## Labels for the security checks
 
 Status labels: PT "Exposta", "Não deu para saber", "Protegida", "Não se aplica";
 EN "Exposed", "Could not tell", "Protected", "Not applicable".

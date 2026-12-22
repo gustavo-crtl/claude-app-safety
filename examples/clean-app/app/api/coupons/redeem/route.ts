@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { requireUser } from "@/lib/auth";
 import { couponLimit } from "@/lib/ratelimit";
+import { supabaseAdmin } from "@/lib/supabase/admin";
 import { couponSchema } from "@/lib/validation";
 
 export async function POST(request: Request) {
@@ -14,7 +15,10 @@ export async function POST(request: Request) {
   if (!parsed.success) return NextResponse.json({ error: "Invalid code" }, { status: 400 });
 
   // redeem_coupon checks the limit and counts the use in one atomic statement.
-  const { data: discountPercent, error } = await context.supabase.rpc("redeem_coupon", { p_code: parsed.data.code });
+  const { data: discountPercent, error } = await supabaseAdmin.rpc("redeem_coupon", {
+    p_code: parsed.data.code,
+    p_user_id: context.user.id,
+  });
   if (error) return NextResponse.json({ error: "Coupon unavailable" }, { status: 409 });
 
   return NextResponse.json({ discountPercent });

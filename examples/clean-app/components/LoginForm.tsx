@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/browser";
 import { Button } from "./Button";
 
@@ -10,11 +10,16 @@ export function LoginForm() {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [remember, setRemember] = useState(true);
   const [error, setError] = useState("");
+
+  useEffect(() => setEmail(localStorage.getItem("last-email") ?? ""), []);
 
   async function signIn() {
     const { error: signInError } = await createClient().auth.signInWithPassword({ email, password });
     if (signInError) return setError("Wrong email or password");
+    if (remember) localStorage.setItem("last-email", email);
+    else localStorage.removeItem("last-email");
     router.push("/courses");
   }
 
@@ -22,6 +27,9 @@ export function LoginForm() {
     <div>
       <input type="email" value={email} onChange={(event) => setEmail(event.target.value)} />
       <input type="password" value={password} onChange={(event) => setPassword(event.target.value)} />
+      <label>
+        <input type="checkbox" checked={remember} onChange={(event) => setRemember(event.target.checked)} /> Remember my e-mail on this device
+      </label>
       <Button onClick={signIn}>Sign in</Button>
       <p>{error}</p>
     </div>

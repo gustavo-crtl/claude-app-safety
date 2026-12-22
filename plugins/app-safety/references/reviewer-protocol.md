@@ -1,6 +1,6 @@
 # Reviewer protocol
 
-Shared by the three reviewer agents and by the skill when it reviews alone.
+Shared by the four reviewer agents and by the skill when it reviews alone.
 
 ## Input
 
@@ -10,7 +10,8 @@ Shared by the three reviewer agents and by the skill when it reviews alone.
   routes, database calls and schema, webhooks, AI calls, raw HTML sinks, masked
   secrets and Git findings, all with file and line.
 - The check ids you own and the plugin folder, to read
-  `references/checks/security/<id>-*.md`, `references/stacks.md` and
+  `references/checks/security/<id>-*.md` or
+  `references/checks/legal/<id>-*.md`, `references/stacks.md` and
   `references/writing-rules.md`.
 
 ## Method, for each check
@@ -30,6 +31,10 @@ Shared by the three reviewer agents and by the skill when it reviews alone.
 | `protected` | A protection exists in the code and covers the case | `file` and `line` of the protection |
 | `unknown` | A piece the decision needs is not in the code (dashboard config, another service, a missing migration) | `missing` and `how_to_check` |
 | `not_applicable` | The project has no such feature | `searched`: what you looked for |
+
+In the legal checks (L01 to L07), `exposed` means that something the source asks
+for is missing or wrong in the code. For something missing, cite the place that
+needs it (the form, the checkout, the footer). Read `references/legal-rules.md` first.
 
 - **No proof, no exposed.** Suspicion without a line is `unknown`.
 - **Protected covers only what you saw.** One protected route does not protect

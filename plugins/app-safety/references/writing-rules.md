@@ -52,6 +52,12 @@ bill, and what to change.
 - No alarmism and no jokes. Calm and concrete.
 - A Protected finding is good news but limited: it covers only what the code shows.
 
+## Legal findings (L01 to L07)
+
+- Follow `legal-rules.md` for what may be said and how strong each source is.
+- The report title and the chat say "conformidade" / "compliance", never "your
+  site is legal" or "in compliance". Say "nothing missing was found in the code".
+
 ## Fixed footer (every report)
 
 - EN: "Independent project, not affiliated with or endorsed by Anthropic. This
@@ -60,3 +66,10 @@ bill, and what to change.
 - PT: "Projeto independente, sem vínculo com a Anthropic. Não substitui uma
   auditoria de segurança profissional. Analisou só o código desta pasta, não
   testou o site no ar e pode deixar passar falhas."
+
+With legal checks, add:
+
+- EN: "The legal part covers Brazilian rules checked on 2026-12-21. It is not
+  legal advice and does not replace a lawyer."
+- PT: "A parte de conformidade usa regras do Brasil conferidas em 2026-12-21. Não
+  é parecer jurídico e não substitui um advogado."
