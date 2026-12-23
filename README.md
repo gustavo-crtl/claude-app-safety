@@ -6,9 +6,9 @@ Silent flaws that put AI-built apps at risk, and how to fix them.
 
 `app-safety` is a Claude Code plugin that reads **your own local project** and checks 20 security flaws that do not show up in normal use: an API key in the browser, an open database, a payment webhook anyone can fake, a price the customer can change, a login that never checks its token, and more. For sites that serve people in Brazil, it can also check 7 privacy and consumer-law gaps: a tracking pixel that loads before consent, a cookie banner with no "reject", a subscription that renews in silence. Each finding comes with the file and line, the risk in plain language, and the fix.
 
-![app-safety reviewing the vite-firebase example: 5 exposed flaws, 2 critical](docs/demo.gif)
+![app-safety reviewing the vite-firebase example: 6 exposed flaws, 3 critical](docs/demo.gif)
 
-*`/app-safety:safety` on the `vite-firebase` example. The wait is sped up 6x; the real run took about 1.5 minutes.*
+*`/app-safety:safety` on the `vite-firebase` example. Recorded on v0.3. The wait is sped up 10x; the real run took about 2 minutes.*
 
 **Status: in development (v0.3).** The 20 security checks and the 7 legal checks work. In v0.3, each of the six examples passed its answer key in one headless run: every planted flaw found, no false positives. Results can vary between runs, and your code is not one of the examples: read the evidence of each finding.
 
