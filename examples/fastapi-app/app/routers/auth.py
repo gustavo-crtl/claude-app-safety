@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session
 from ..database import get_db
 from ..models import User
 from ..schemas import LoginIn, UserCreate
-from ..security import create_token, hash_password, verify_password
+from ..security import create_token, get_current_user, hash_password, verify_password
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -26,3 +26,8 @@ def login(payload: LoginIn, db: Session = Depends(get_db)):
     if user is None or not verify_password(payload.password, user.password_hash):
         raise HTTPException(status_code=401, detail="Wrong email or password")
     return {"access_token": create_token(user.id), "token_type": "bearer"}
+
+
+@router.get("/me")
+def me(user: User = Depends(get_current_user)):
+    return user

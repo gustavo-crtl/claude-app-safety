@@ -14,6 +14,7 @@ const TAGS = {
   auth: /(login|signin|sign-in|signup|sign-up|register|otp|verify|verification|reset|forgot|password|2fa|mfa|magic-link|token)/i,
   money: /(checkout|payments?|pay|orders?|cart|coupons?|vouchers?|subscribe|subscriptions?|billing|credits?|wallet|refunds?|plans?|premium|pix)/i,
   ai: /(^|\/)(chat|ai|gpt|llm|completions?|assistant|prompt|generate)(\/|$|[-_])/i,
+  internal: /(^|\/|:)(cron|debug|seed|setup|migrate|reset-db|revalidate|metrics|worker|test)(?=\/|$|[-_A-Z])/,
   idInPath: /\[[^\]]+\]|\/:[\w]+|\{[\w]+\}/,
 };
 

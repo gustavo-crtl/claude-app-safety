@@ -4,7 +4,7 @@
     "stacks": ["fastapi"],
     "generic": false,
     "codeFiles": 11,
-    "routeCount": 9,
+    "routeCount": 10,
     "libraries": {
       "orm": ["SQLAlchemy"],
       "rateLimit": []
@@ -20,7 +20,16 @@
     "aiCalls": [],
     "rawHtml": [],
     "secretsInFiles": 0,
-    "useSubagents": false
+    "useSubagents": false,
+    "uploads": [],
+    "storageCalls": [],
+    "buckets": [],
+    "tokenDecodes": [],
+    "defaultSecrets": [],
+    "passwordReset": [],
+    "wideReads": ["orm-object app/routers/auth.py:33", "orm-object app/security.py:39", "orm-object app/security.py:45"],
+    "internalRoutes": [],
+    "cron": []
   },
   "findings": [
     {
@@ -64,8 +73,11 @@
     },
     {
       "id": "S07",
-      "status": ["not_applicable", "protected"],
-      "note": "No coupons, stock or limited counters."
+      "status": ["exposed"],
+      "severity": "high",
+      "file": "app/routers/orders.py",
+      "lines": [15, 25],
+      "note": "Reads the stock, compares it in Python and writes the new value later, with no row lock and no conditional update: the last unit can be sold twice."
     },
     {
       "id": "S08",
@@ -107,6 +119,41 @@
       "id": "S14",
       "status": ["not_applicable", "protected", "unknown"],
       "note": "Plain Postgres through SQLAlchemy, reached only by the server; RLS is not expected outside Supabase."
+    },
+    {
+      "id": "S15",
+      "status": ["not_applicable"],
+      "note": "No files."
+    },
+    {
+      "id": "S16",
+      "status": ["protected"],
+      "mustNotFlag": ["app/security.py"],
+      "note": "python-jose's jwt.decode with key and algorithms verifies the signature; the secret comes only from the environment."
+    },
+    {
+      "id": "S17",
+      "status": ["exposed"],
+      "severity": "critical",
+      "file": "app/routers/auth.py",
+      "lines": [31, 33],
+      "mustNotFlag": ["app/routers/admin.py"],
+      "note": "GET /auth/me returns the ORM user with no response_model: password_hash goes in the answer."
+    },
+    {
+      "id": "S18",
+      "status": ["not_applicable", "protected"],
+      "note": "No cron, debug or seed route. The automatic /docs page is not a flaw by itself."
+    },
+    {
+      "id": "S19",
+      "status": ["not_applicable"],
+      "note": "No uploads."
+    },
+    {
+      "id": "S20",
+      "status": ["not_applicable"],
+      "note": "There is no password reset."
     }
   ]
 }

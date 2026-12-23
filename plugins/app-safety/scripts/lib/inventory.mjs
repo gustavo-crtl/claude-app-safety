@@ -12,12 +12,15 @@ import { collectDatabaseCalls, parseFirebaseRules, parseSqlSchema } from "./data
 import { collectWebhooks } from "./webhooks.mjs";
 import { collectAiCalls } from "./ai.mjs";
 import { collectRawHtml } from "./rawhtml.mjs";
+import { collectFiles } from "./files.mjs";
+import { collectPasswordReset, collectTokens } from "./tokens.mjs";
+import { collectCron, collectWideResponses } from "./responses.mjs";
 import { collectLegal } from "./legal.mjs";
 import { scanBuildOutputs, scanFilesForSecrets } from "./secrets.mjs";
 import { scanGit } from "./gitscan.mjs";
 
-export const INVENTORY_VERSION = 3;
-export const TOOL_VERSION = "0.2.0";
+export const INVENTORY_VERSION = 4;
+export const TOOL_VERSION = "0.3.0";
 
 function makeSourceReader(root) {
   const cache = new Map();
@@ -99,6 +102,11 @@ export function buildInventory(root, options = {}) {
     webhooks: collectWebhooks(routeData.routes, readSource),
     ai: collectAiCalls(files, readSource, detection.packageObjects),
     rawHtml: collectRawHtml(files, readSource),
+    ...collectFiles(files, readSource),
+    tokens: collectTokens(files, readSource),
+    passwordReset: collectPasswordReset(files, readSource),
+    responses: collectWideResponses(files, readSource),
+    cron: collectCron(walked.files, readSource),
     ...(options.legal ? { legal: collectLegal(files, walked.files, detection.packages, readSource) } : {}),
     secrets: {
       inFiles: scanFilesForSecrets(sideOf, walked.files, readSource),

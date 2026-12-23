@@ -4,7 +4,7 @@
 
 A Brazilian landing page for a workout subscription, built with Astro, Supabase and Stripe, in the style an AI assistant often writes when nobody asks for the legal part.
 
-`expected.json` lists the right answer for the 7 legal checks and the 14 security checks. The server code is correct on purpose, so any security flaw reported here is a false positive.
+`expected.json` lists the right answer for the 7 legal checks and the 20 security checks. The server code is correct on purpose, so any security flaw reported here is a false positive.
 
 ---
 

@@ -10,7 +10,7 @@ const PLUGIN = join(REPO_ROOT, "plugins", "app-safety");
 const REFERENCES = join(PLUGIN, "references");
 const SECTIONS = ["What to look for", "Exposed when", "Protected when", "Could not tell when", "Not applicable when", "Standard fix", "Do not confuse with"];
 const GROUPS = {
-  security: { prefix: "S", count: 14, severities: ["critical", "high", "medium", "low"], sections: SECTIONS },
+  security: { prefix: "S", count: 20, severities: ["critical", "high", "medium", "low"], sections: SECTIONS },
   legal: { prefix: "L", count: 7, severities: ["high", "medium", "low"], sections: [...SECTIONS.slice(0, 5), "Legal basis", ...SECTIONS.slice(5)] },
 };
 

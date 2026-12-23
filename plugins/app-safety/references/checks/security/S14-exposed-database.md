@@ -15,8 +15,7 @@ explained_link: null
 
 - Supabase: `database.schema.tables[]` with `supabase: true` (the SQL file sits
   under a `supabase/` folder) in schema `public` with `rls: false`, policies with `alwaysTrue` on tables that hold private data (not a public
-  catalog), `insert`/`update`/`delete` policies with `using (true)`, public
-  buckets (`database.schema.buckets[].public`) holding private files.
+  catalog), `insert`/`update`/`delete` policies with `using (true)`.
 - Firebase: `database.firebaseRules[]` with `kind: "open"` or
   `"test-mode-expiry"`.
 - Any database connection string in browser code (`secrets.inFiles` with
@@ -65,9 +64,9 @@ backend database is not reachable with a public key.
   policies by owner: `using (auth.uid() = user_id)`.
 - Never `using (true)` on private data; never write policies open to everyone.
 - Firebase: replace test-mode rules with rules that check `request.auth.uid`.
-- Private files in private buckets with signed URLs.
 
 ## Do not confuse with
 
+- S15 (files): buckets and Storage rules are judged there, not here.
 - S02 (one route trusts the id) and S09 (columns the user can change).
 - The anon key in the browser is expected; the problem is the table without rules.

@@ -10,7 +10,7 @@ test("inventory --out writes the JSON and prints one summary line", () => {
   try {
     const outFile = join(outDir, ".safety", "inventory.json");
     const stdout = execFileSync(process.execPath, [SCRIPT, "inventory", "--root", join(EXAMPLES, "nextjs-supabase-shop"), "--out", outFile, "--no-git"], { encoding: "utf8" });
-    assert.equal(stdout.trim(), "Stack: Next.js + Supabase. 19 code files, 12 routes. Git: skipped.");
+    assert.equal(stdout.trim(), "Stack: Next.js + Supabase. 26 code files, 18 routes. Git: skipped.");
     assert.ok(existsSync(outFile));
     const inventory = JSON.parse(readFileSync(outFile, "utf8"));
     assert.equal(inventory.tool, "app-safety");

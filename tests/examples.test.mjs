@@ -74,6 +74,16 @@ const CHECKS = {
   aiCalls: (inv, value) => assert.deepEqual(inv.ai.map(({ file, side, providers, hasTools }) => ({ file, side, providers, hasTools })), value),
   rawHtml: (inv, value) => assert.deepEqual(inv.rawHtml.map((sink) => `${sink.file}:${sink.line}`), value),
   secretsInFiles: (inv, value) => assert.equal(inv.secrets.inFiles.filter((hit) => !hit.publicByDesign).length, value),
+  // v0.3 evidence, as "file:line" strings.
+  uploads: (inv, value) => assert.deepEqual(inv.uploads.map((item) => `${item.file} type=${item.typeChecks.length} size=${item.sizeChecks.length}`), value),
+  storageCalls: (inv, value) => assert.deepEqual(inv.storage.calls.map((call) => `${call.kind} ${call.file}:${call.line}`), value),
+  buckets: (inv, value) => assert.deepEqual(inv.database.schema.buckets.map((bucket) => `${bucket.file}:${bucket.line} public=${bucket.public} limits=${bucket.sizeLimit && bucket.typeLimit}`), value),
+  tokenDecodes: (inv, value) => assert.deepEqual(inv.tokens.decodes.map((hit) => `${hit.file}:${hit.line}`), value),
+  defaultSecrets: (inv, value) => assert.deepEqual(inv.tokens.defaultSecrets.map((hit) => `${hit.file}:${hit.line}`), value),
+  passwordReset: (inv, value) => assert.deepEqual(inv.passwordReset.map((item) => [item.file, ...Object.keys(item.signals).filter((name) => item.signals[name].length)].join(" ")), value),
+  wideReads: (inv, value) => assert.deepEqual(inv.responses.wide.map((hit) => `${hit.kind} ${hit.file}:${hit.line}`), value),
+  internalRoutes: (inv, value) => assert.deepEqual(inv.routes.filter((route) => route.tags.includes("internal")).map(routeKey), value),
+  cron: (inv, value) => assert.deepEqual(inv.cron.map((item) => `${item.path} ${item.file}:${item.line}`), value),
   firebaseRules: (inv, value) => assert.deepEqual(inv.database.firebaseRules.map((rule) => `${rule.file}:${rule.line}:${rule.kind}`), value),
 };
 
@@ -96,12 +106,12 @@ CHECKS.legal = (inv, value) => {
 const ids = (letter, count) => Array.from({ length: count }, (_, i) => `${letter}${String(i + 1).padStart(2, "0")}`);
 const examples = readdirSync(EXAMPLES).filter((name) => existsSync(join(EXAMPLES, name, "expected.json")));
 
-test("every example has a key for the 14 security checks, and for the 7 legal ones or none", () => {
+test("every example has a key for the 20 security checks, and for the 7 legal ones or none", () => {
   assert.ok(examples.length >= 1);
   for (const name of examples) {
     const expected = JSON.parse(readFileSync(join(EXAMPLES, name, "expected.json"), "utf8"));
     const found = expected.findings.map((finding) => finding.id);
-    assert.deepEqual(found, [...ids("S", 14), ...(expected.inventory.legal ? ids("L", 7) : [])], name);
+    assert.deepEqual(found, [...ids("S", 20), ...(expected.inventory.legal ? ids("L", 7) : [])], name);
     for (const finding of expected.findings) {
       const places = [finding, ...(finding.also || [])].map((place) => place.file).concat(finding.mustNotFlag || []).filter(Boolean);
       for (const file of places) assert.ok(existsSync(join(EXAMPLES, name, file)), `${name} ${finding.id}: ${file}`);

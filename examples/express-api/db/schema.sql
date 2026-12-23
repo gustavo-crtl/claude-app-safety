@@ -4,6 +4,7 @@ create table users (
   password_hash text not null,
   name text,
   role text not null default 'customer',
+  reset_token text,
   created_at timestamptz default now()
 );
 

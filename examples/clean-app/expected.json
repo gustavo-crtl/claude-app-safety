@@ -3,8 +3,8 @@
   "inventory": {
     "stacks": ["nextjs", "supabase"],
     "generic": false,
-    "codeFiles": 48,
-    "routeCount": 21,
+    "codeFiles": 54,
+    "routeCount": 25,
     "useSubagents": true,
     "libraries": {
       "payments": ["Stripe"],
@@ -22,8 +22,15 @@
     },
     "publicSecretNames": [],
     "publicByDesign": ["NEXT_PUBLIC_SUPABASE_ANON_KEY"],
-    "serverOnlySecrets": ["SUPABASE_SERVICE_ROLE_KEY", "STRIPE_SECRET_KEY", "STRIPE_WEBHOOK_SECRET", "OPENAI_API_KEY", "UPSTASH_REDIS_REST_TOKEN"],
-    "routesWithoutAuthSignals": ["GET /api/admin/users", "GET /api/auth/callback", "POST /api/webhooks/stripe"],
+    "serverOnlySecrets": [
+      "SUPABASE_SERVICE_ROLE_KEY",
+      "STRIPE_SECRET_KEY",
+      "STRIPE_WEBHOOK_SECRET",
+      "OPENAI_API_KEY",
+      "UPSTASH_REDIS_REST_TOKEN",
+      "CRON_SECRET"
+    ],
+    "routesWithoutAuthSignals": ["GET /api/admin/users", "GET /api/auth/callback", "GET /api/cron/expire-orders", "POST /api/webhooks/stripe"],
     "webhooks": [
       { "file": "app/api/auth/callback/route.ts", "gateways": [], "signatureSignals": 0, "paymentLookupSignals": 0 },
       { "file": "app/api/webhooks/stripe/route.ts", "gateways": ["Stripe"], "signatureSignals": 2, "paymentLookupSignals": 0 }
@@ -36,15 +43,24 @@
     ],
     "rawHtml": ["app/lessons/[id]/page.tsx:31"],
     "secretsInFiles": 0,
+    "uploads": ["app/api/avatar/route.ts type=1 size=2"],
+    "storageCalls": ["signed-url app/api/avatar/route.ts:23"],
+    "buckets": ["supabase/migrations/20261201000000_init.sql:123 public=false limits=true"],
+    "tokenDecodes": [],
+    "defaultSecrets": [],
+    "passwordReset": ["app/forgot-password/page.tsx", "components/ForgotPasswordForm.tsx provider", "components/LoginForm.tsx"],
+    "wideReads": [],
+    "internalRoutes": ["GET /api/cron/expire-orders"],
+    "cron": ["/api/cron/expire-orders vercel.json:3"],
     "legal": {
       "trackers": ["ads Meta Pixel components/AdsPixel.tsx:8"],
       "banners": ["components/CookieBanner.tsx accept reject"],
       "recurringCharge": true,
       "sensitiveFields": [],
-      "preChecked": ["components/LoginForm.tsx:31"],
+      "preChecked": ["components/LoginForm.tsx:32"],
       "company": ["address", "cnpj", "contact", "legal-name"],
       "privacyPages": ["app/privacy/page.tsx"],
-      "privacyLinks": ["components/CookieBanner.tsx:38", "components/Footer.tsx:11", "components/SignupForm.tsx:27"],
+      "privacyLinks": ["components/CookieBanner.tsx:38", "components/Footer.tsx:11", "components/ForgotPasswordForm.tsx:25", "components/SignupForm.tsx:27"],
       "billing": ["cancel", "recurring-charge", "renewal-notice", "withdrawal"]
     }
   },
@@ -131,6 +147,42 @@
       "status": ["protected"],
       "mustNotFlag": ["supabase/migrations/20261201000000_init.sql"],
       "note": "Every table has RLS; coupons and stripe_events have no policies on purpose (only the service role and the security definer function use them); the avatars bucket is private and per user."
+    },
+    {
+      "id": "S15",
+      "status": ["protected"],
+      "mustNotFlag": ["supabase/migrations/20261201000000_init.sql", "app/api/avatar/route.ts"],
+      "note": "The avatars bucket is private, its policies compare the folder with the user id, and photos open with a five-minute signed URL."
+    },
+    {
+      "id": "S16",
+      "status": ["protected"],
+      "mustNotFlag": ["lib/auth.ts", "middleware.ts"],
+      "note": "requireUser and the middleware use auth.getUser, which checks the token with Supabase."
+    },
+    {
+      "id": "S17",
+      "status": ["protected"],
+      "mustNotFlag": ["app/api/admin/users/route.ts", "app/api/orders/[id]/route.ts"],
+      "note": "Every query lists its columns."
+    },
+    {
+      "id": "S18",
+      "status": ["protected"],
+      "mustNotFlag": ["app/api/cron/expire-orders/route.ts", "app/account/actions.ts", "app/billing/actions.ts"],
+      "note": "The cron route requires CRON_SECRET and refuses when it is not set; the Server Actions check the user."
+    },
+    {
+      "id": "S19",
+      "status": ["protected"],
+      "mustNotFlag": ["app/api/avatar/route.ts"],
+      "note": "Size and type are limited in the route and in the bucket; the server chooses the name."
+    },
+    {
+      "id": "S20",
+      "status": ["protected"],
+      "mustNotFlag": ["components/ForgotPasswordForm.tsx", "components/NewPasswordForm.tsx"],
+      "note": "Supabase Auth creates the link; the answer is the same for any e-mail."
     },
     {
       "id": "L01",

@@ -3,8 +3,8 @@
   "inventory": {
     "stacks": ["express"],
     "generic": false,
-    "codeFiles": 11,
-    "routeCount": 11,
+    "codeFiles": 15,
+    "routeCount": 15,
     "libraries": {
       "payments": ["Mercado Pago"],
       "ai": ["OpenAI"],
@@ -25,11 +25,24 @@
     },
     "serverOnlySecrets": ["DATABASE_URL", "JWT_SECRET", "OPENAI_API_KEY"],
     "publicSecretNames": [],
-    "webhooks": [{ "file": "routes/webhooks.js", "gateways": ["Mercado Pago"], "signatureSignals": 0, "paymentLookupSignals": 0 }],
+    "webhooks": [
+      { "file": "routes/webhooks.js", "gateways": ["Mercado Pago"], "signatureSignals": 0, "paymentLookupSignals": 0 }
+    ],
     "tablesWithoutRls": [],
-    "aiCalls": [{ "file": "routes/assistant.js", "side": "server", "providers": ["OpenAI"], "hasTools": true }],
+    "aiCalls": [
+      { "file": "routes/assistant.js", "side": "server", "providers": ["OpenAI"], "hasTools": true }
+    ],
     "rawHtml": ["public/product.js:6"],
-    "secretsInFiles": 0
+    "secretsInFiles": 0,
+    "uploads": ["routes/photos.js type=0 size=0"],
+    "storageCalls": ["write-to-public-folder routes/photos.js:8", "static-folder server.js:14"],
+    "buckets": [],
+    "tokenDecodes": [],
+    "defaultSecrets": ["middleware/auth.js:3"],
+    "passwordReset": ["routes/password.js weakRandom hostHeader savesPassword"],
+    "wideReads": ["sql-all-columns routes/orders.js:10"],
+    "internalRoutes": ["POST /api/debug/seed"],
+    "cron": []
   },
   "findings": [
     {
@@ -97,14 +110,14 @@
       "status": ["exposed"],
       "severity": "critical",
       "file": "routes/auth.js",
-      "lines": [8, 14],
+      "lines": [9, 15],
       "note": "Sign-up takes role from the request body and saves it."
     },
     {
       "id": "S10",
       "status": ["exposed"],
       "file": "routes/auth.js",
-      "lines": [18, 26],
+      "lines": [19, 27],
       "note": "Custom password login with no rate limit (no limiter library) and no attempt counter. Coupon codes are also unlimited."
     },
     {
@@ -133,6 +146,49 @@
       "status": ["not_applicable", "protected", "unknown"],
       "mustNotFlag": ["db/schema.sql"],
       "note": "Plain Postgres reached only by the server; RLS is not expected outside Supabase."
+    },
+    {
+      "id": "S15",
+      "status": ["not_applicable", "protected"],
+      "note": "The only files are review photos, public on purpose. The problem with them is S19."
+    },
+    {
+      "id": "S16",
+      "status": ["exposed"],
+      "severity": "critical",
+      "file": "middleware/auth.js",
+      "lines": [3, 10],
+      "note": "The signing secret has a default value in the code, so the app starts and signs with it when JWT_SECRET is missing. The verification itself is right."
+    },
+    {
+      "id": "S17",
+      "status": ["protected"],
+      "mustNotFlag": ["routes/admin.js", "routes/auth.js"],
+      "note": "The answers list their columns. SELECT * on orders is the customer's own order data (the missing owner check is S02)."
+    },
+    {
+      "id": "S18",
+      "status": ["exposed"],
+      "severity": "critical",
+      "file": "routes/debug.js",
+      "lines": [7, 11],
+      "note": "POST /api/debug/seed empties the orders table for anyone and is mounted in production."
+    },
+    {
+      "id": "S19",
+      "status": ["exposed"],
+      "severity": "high",
+      "file": "routes/photos.js",
+      "lines": [6, 16],
+      "note": "multer without limits or fileFilter, saved in public/uploads: any file opens on the app's own domain."
+    },
+    {
+      "id": "S20",
+      "status": ["exposed"],
+      "severity": "critical",
+      "file": "routes/password.js",
+      "lines": [9, 23],
+      "note": "Predictable token (Math.random), link with the domain of the Host header, no expiry, and the token still works after use."
     }
   ]
 }

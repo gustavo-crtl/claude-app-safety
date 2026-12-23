@@ -4,7 +4,7 @@
 
 A notes and orders API with FastAPI, SQLAlchemy and JWT login, in the style an AI assistant often writes when nobody asks for security.
 
-`expected.json` lists the right answer for each of the 14 flaws. The admin router and the order price are correct on purpose, to measure false positives.
+`expected.json` lists the right answer for each of the 20 flaws. The admin router and the order price are correct on purpose, to measure false positives.
 
 ---
 

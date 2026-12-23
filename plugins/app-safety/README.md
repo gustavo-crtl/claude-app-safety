@@ -2,16 +2,16 @@
 
 > Independent project, not affiliated with or endorsed by Anthropic. Does not replace a professional security audit or a lawyer.
 
-Reads **your own local project** and reports 14 silent security flaws and, when
+Reads **your own local project** and reports 20 silent security flaws and, when
 you ask, 7 privacy and consumer-law gaps for sites that serve people in Brazil.
 Each finding has file and line, the risk in plain language and the fix.
 
 ## Use
 
 ```text
-/app-safety:safety            14 security checks in the current folder
+/app-safety:safety            20 security checks in the current folder
 /app-safety:safety legal      7 privacy and consumer-law checks (Brazil)
-/app-safety:safety all        both groups, 21 checks
+/app-safety:safety all        both groups, 27 checks
 /app-safety:safety apps/web   review a subfolder
 /app-safety:safety pt         report in Portuguese (en: English)
 ```
@@ -29,7 +29,8 @@ your app's weak points.
 
 1. `scripts/safety.mjs inventory` (Node 18+, no dependencies, offline) lists the
    evidence: stacks, where each file runs, routes and their guards, database
-   calls and RLS, webhooks, AI calls, raw HTML, masked secrets, Git history. With `--legal`, it also lists
+   calls and RLS, webhooks, AI calls, raw HTML, uploads and storage, login tokens,
+   password reset, wide API answers, masked secrets, Git history. With `--legal`, it also lists
    trackers, cookie banners, forms, company data, legal pages and billing texts.
 2. The skill (or up to four reviewer agents, in projects with more than ~40 code
    files) judges each check from `references/checks/` and must cite
@@ -37,7 +38,7 @@ your app's weak points.
 3. The report lists exposed flaws by severity, then what could not be decided
    from the code (with how to check it yourself), then what is protected.
 
-## The 14 security checks
+## The 20 security checks
 
 | Id | Popular name | Technical name |
 |----|--------------|----------------|
@@ -47,7 +48,7 @@ your app's weak points.
 | S04 | Changing the price | Trusting client-supplied prices |
 | S05 | Buying -1 items | Missing input validation |
 | S06 | Faking a paid Pix | Unverified webhook signature |
-| S07 | Using a coupon 100 times | Race condition |
+| S07 | Using a coupon 100 times (also stock and balance) | Race condition |
 | S08 | Premium without paying | Broken access control for paid features |
 | S09 | Admin at sign-up | Mass assignment |
 | S10 | Guessing the code | Brute force without rate limiting |
@@ -55,6 +56,12 @@ your app's weak points.
 | S12 | Script in the user's content | XSS |
 | S13 | Passwords on GitHub | Secrets in the repository and Git history |
 | S14 | Opening your database | Exposed database (e.g. Supabase without RLS) |
+| S15 | Everyone's files left open | File storage without access control |
+| S16 | A login that never checks the signature | JWT accepted without verification |
+| S17 | The API returns too much | Excessive data exposure |
+| S18 | A hidden route with no lock | Unprotected internal route (cron, debug, seed) |
+| S19 | Uploading anything at all | Unrestricted file upload |
+| S20 | Resetting someone else's password | Insecure password reset |
 
 ## The 7 legal checks (Brazil)
 

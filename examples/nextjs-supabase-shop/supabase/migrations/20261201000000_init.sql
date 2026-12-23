@@ -56,8 +56,12 @@ create table public.reviews (
   product_id uuid references public.products,
   author_name text,
   body_html text not null,
-  user_id uuid references auth.users default auth.uid()
+  user_id uuid references public.profiles default auth.uid()
 );
 alter table public.reviews enable row level security;
 create policy "Reviews are public" on public.reviews for select using (true);
 create policy "Signed-in users write reviews" on public.reviews for insert to authenticated with check (auth.uid() = user_id);
+
+-- Files: profile photos and invoice PDFs.
+insert into storage.buckets (id, name, public) values ('avatars', 'avatars', true);
+insert into storage.buckets (id, name, public) values ('invoices', 'invoices', true);

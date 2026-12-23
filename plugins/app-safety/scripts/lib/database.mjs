@@ -268,7 +268,7 @@ export function parseSqlSchema(files, readSource) {
         continue;
       }
       if (/^insert\s+into\s+storage\.buckets/i.test(text)) {
-        buckets.push({ file, line, text: lineText(text, 1, 200), public: /\btrue\b/i.test(text) && /\bpublic\b/i.test(text) });
+        buckets.push({ file, line, text: lineText(text, 1, 200), public: /\btrue\b/i.test(text) && /\bpublic\b/i.test(text), sizeLimit: /\bfile_size_limit\b/i.test(text), typeLimit: /\ballowed_mime_types\b/i.test(text) });
       } else if (/^update\s+storage\.buckets\s+set\s+public\s*=\s*true/i.test(text)) {
         buckets.push({ file, line, text: lineText(text, 1, 200), public: true });
       }

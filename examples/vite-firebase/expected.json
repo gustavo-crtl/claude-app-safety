@@ -2,7 +2,7 @@
   "$comment": "Right answer for this example. 'inventory' is checked by the script tests (node:test). 'findings' is checked by the skill evaluation: 'status' lists the accepted statuses, 'lines' is the expected range (a match may be off by 3 lines), 'mustNotFlag' lists files that must never be reported as Exposed for that flaw.",
   "inventory": {
     "stacks": ["react-vite", "firebase"],
-    "codeFiles": 8,
+    "codeFiles": 9,
     "routeCount": 0,
     "publicSecretNames": ["VITE_OPENAI_KEY"],
     "publicByDesign": ["VITE_FIREBASE_API_KEY"],
@@ -11,11 +11,26 @@
       "firestore.rules:8:auth-check",
       "firestore.rules:10:auth-check",
       "firestore.rules:16:auth-check",
-      "firestore.rules:21:open"
+      "firestore.rules:21:open",
+      "storage.rules:7:open",
+      "storage.rules:8:auth-check",
+      "storage.rules:15:auth-check",
+      "storage.rules:16:auth-check"
     ],
-    "aiCalls": [{ "file": "src/lib/tutor.js", "side": "client", "providers": ["OpenAI"], "hasTools": false }],
+    "aiCalls": [
+      { "file": "src/lib/tutor.js", "side": "client", "providers": ["OpenAI"], "hasTools": false }
+    ],
     "rawHtml": [],
-    "secretsInFiles": 0
+    "secretsInFiles": 0,
+    "uploads": ["src/lib/files.js type=0 size=0"],
+    "storageCalls": [],
+    "buckets": [],
+    "tokenDecodes": [],
+    "defaultSecrets": [],
+    "passwordReset": [],
+    "wideReads": [],
+    "internalRoutes": [],
+    "cron": []
   },
   "findings": [
     {
@@ -105,6 +120,40 @@
       "file": "firestore.rules",
       "lines": [19, 22],
       "note": "messages allows read and write to anyone, even without login: anyone can read every contact message."
+    },
+    {
+      "id": "S15",
+      "status": ["exposed"],
+      "severity": "critical",
+      "file": "storage.rules",
+      "lines": [14, 16],
+      "note": "Any signed-in user can read the ID documents of every student. The avatars folder is public on purpose."
+    },
+    {
+      "id": "S16",
+      "status": ["not_applicable", "protected"],
+      "note": "Firebase Auth handles the session; the code never reads tokens."
+    },
+    {
+      "id": "S17",
+      "status": ["not_applicable", "protected"],
+      "note": "No API; the profile page reads only the user's own document. The open messages collection is S14."
+    },
+    {
+      "id": "S18",
+      "status": ["not_applicable"],
+      "note": "No server routes."
+    },
+    {
+      "id": "S19",
+      "status": ["protected"],
+      "mustNotFlag": ["src/lib/files.js", "storage.rules"],
+      "note": "storage.rules limits size and type in both folders."
+    },
+    {
+      "id": "S20",
+      "status": ["not_applicable", "protected"],
+      "note": "Firebase Auth; there is no reset of its own."
     }
   ]
 }

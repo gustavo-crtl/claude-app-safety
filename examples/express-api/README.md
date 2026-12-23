@@ -4,7 +4,7 @@
 
 A small shop API with Express, Postgres (`pg`), Mercado Pago and an OpenAI support assistant, in the style an AI assistant often writes when nobody asks for security.
 
-`expected.json` lists the right answer for each of the 14 flaws. The OpenAI key stays on the server on purpose, to measure false positives.
+`expected.json` lists the right answer for each of the 20 flaws. The OpenAI key stays on the server and the answers list their columns on purpose, to measure false positives.
 
 ---
 

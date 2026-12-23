@@ -15,10 +15,13 @@ def create_order(payload: OrderIn, user: User = Depends(get_current_user), db: S
     product = db.get(Product, payload.product_id)
     if product is None:
         raise HTTPException(status_code=404, detail="Product not found")
+    if product.stock < payload.quantity:
+        raise HTTPException(status_code=409, detail="Out of stock")
     # The price always comes from the database, never from the request.
     total = product.price * payload.quantity
     order = Order(user_id=user.id, product_id=product.id, quantity=payload.quantity, total=total)
     db.add(order)
+    product.stock = product.stock - payload.quantity
     db.commit()
     return {"id": order.id, "total": float(order.total), "status": order.status}
 

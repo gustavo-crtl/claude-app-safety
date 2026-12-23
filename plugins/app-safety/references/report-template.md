@@ -26,7 +26,7 @@ name exists, add `-2`, `-3`.
 
 | Field | Rule |
 |-------|------|
-| `id` | `S01` … `S14` (security), `L01` … `L07` (legal) |
+| `id` | `S01` … `S20` (security), `L01` … `L07` (legal) |
 | `status` | `exposed`, `protected`, `unknown` (Could not tell) or `not_applicable` |
 | `severity` | from the check file; adjust only where the check says so. `null` when not exposed. In legal findings it means risk, and `critical` does not exist |
 | `file`, `line`, `lines` | where the problem is (exposed) or where the protection is (protected). Paths relative to the project root, with `/`. `null` for not_applicable |
@@ -45,7 +45,7 @@ finding with the worst one in `file`/`line` and the others in `also`.
 ```json
 {
   "tool": "app-safety",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "date": "YYYY-MM-DD",
   "language": "pt",
   "mode": "security",
@@ -58,8 +58,8 @@ finding with the worst one in `file`/`line` and the others in `also`.
 }
 ```
 
-`mode` is `security` (14 findings, S01 to S14), `legal` (7, L01 to L07) or `all`
-(21, security first). Always one finding per check, even when not applicable.
+`mode` is `security` (20 findings, S01 to S20), `legal` (7, L01 to L07) or `all`
+(27, security first). Always one finding per check, even when not applicable.
 `counts` covers all the findings in the file.
 
 ## Markdown report (Portuguese example of the structure; translate the labels for English)

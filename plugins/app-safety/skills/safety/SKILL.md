@@ -1,5 +1,5 @@
 ---
-description: Pre-launch review of the user's own local project. Finds 14 silent security flaws common in AI-built apps (open admin routes, IDOR, API keys in the browser, client-side prices, fake payment webhooks, race conditions, mass assignment, no rate limit, prompt injection, XSS, secrets in Git, open Supabase or Firebase database) and, with "legal" or "all", 7 privacy and consumer-law gaps for Brazil (LGPD, tracking pixel and cookie banner, consent, CNPJ, subscription renewal, privacy policy). Reads code only, cites file and line, explains the fix and saves a report. Use when the user asks "is my app safe", "can I launch my app", "/safety", "falhas de segurança", "posso lançar meu app", "meu site está de acordo com a LGPD", or wants a Next.js, React/Vite, Express, Supabase, Firebase, Astro or FastAPI project checked before launch.
+description: Pre-launch review of the user's own local project. Finds 20 silent security flaws common in AI-built apps (open admin and debug routes, IDOR, API keys in the browser, client-side prices, fake payment webhooks, race conditions, mass assignment, no rate limit, prompt injection, XSS, secrets in Git, open database or storage, unverified JWT, unsafe upload and password reset) and, with "legal" or "all", 7 privacy and consumer-law gaps for Brazil (LGPD, tracking pixel and cookie banner, consent, CNPJ, subscription renewal, privacy policy). Reads code only, cites file and line, explains the fix and saves a report. Use when the user asks "is my app safe", "can I launch my app", "/safety", "falhas de segurança", "posso lançar meu app", "meu site está de acordo com a LGPD", or wants a Next.js, React/Vite, Express, Supabase, Firebase, Astro or FastAPI project checked before launch.
 argument-hint: "[legal|all] [folder] [pt|en]"
 allowed-tools: Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/safety.mjs" *), PowerShell(node "${CLAUDE_PLUGIN_ROOT}/scripts/safety.mjs" *), Read, Grep, Glob, Edit(./.safety/**), Edit(./**/.safety/**)
 ---
@@ -17,9 +17,9 @@ anything and follow it for the whole answer.
 
   | Mode | Checks | Findings | Report name |
   |------|--------|----------|-------------|
-  | (none) | S01 to S14 | 14 | `safety` |
+  | (none) | S01 to S20 | 20 | `safety` |
   | `legal` | L01 to L07 | 7 | `legal` |
-  | `all` | S01 to S14 and L01 to L07 | 21 | `safety` |
+  | `all` | S01 to S20 and L01 to L07 | 27 | `safety` |
 
 - The project is the folder in `$ARGUMENTS` (ignoring the words `legal`, `all`,
   `pt` and `en`), or the current folder when there is none. Call it ROOT and use its absolute path.
@@ -62,7 +62,7 @@ Read `<ROOT>/.safety/inventory.json`. Note for the report's warnings:
 ## 2. Review the checks
 
 The checks are in `${CLAUDE_PLUGIN_ROOT}/references/checks/security/`
-(S01 to S14) and `${CLAUDE_PLUGIN_ROOT}/references/checks/legal/` (L01 to L07).
+(S01 to S20) and `${CLAUDE_PLUGIN_ROOT}/references/checks/legal/` (L01 to L07).
 Review only the ones of the chosen mode. Open the plugin's own files (checks, protocol, template) with
 the Read tool, one call per file, never with shell commands such as `cat` or a
 `for` loop: Read needs no permission prompt. The method and the status rules are in
@@ -77,9 +77,9 @@ absolute ROOT, the absolute inventory path, the plugin folder
 
 | Agent | Checks | Modes |
 |-------|--------|-------|
-| `app-safety:access-reviewer` | S01, S02, S08, S09, S14 | (none), `all` |
-| `app-safety:money-input-reviewer` | S04, S05, S06, S07, S10 | (none), `all` |
-| `app-safety:secrets-injection-reviewer` | S03, S11, S12, S13 | (none), `all` |
+| `app-safety:access-reviewer` | S01, S02, S08, S09, S14, S15, S17, S18 | (none), `all` |
+| `app-safety:money-input-reviewer` | S04, S05, S06, S07, S10, S19 | (none), `all` |
+| `app-safety:secrets-injection-reviewer` | S03, S11, S12, S13, S16, S20 | (none), `all` |
 | `app-safety:legal-reviewer` | L01, L02, L03, L04, L05, L06, L07 | `legal`, `all` |
 
 **Otherwise** (small project, or no subagent tool), review the checks
@@ -89,7 +89,7 @@ yourself, following the protocol and each check file.
 
 Before writing the report, make sure that:
 
-- there is exactly one finding per check of the mode (14, 7 or 21), in id order,
+- there is exactly one finding per check of the mode (20, 7 or 27), in id order,
   security first, each with a valid status;
 - every `exposed` and `protected` finding has a real `file` and `line` (open the
   file to confirm the line when in doubt); without proof, change it to `unknown`;

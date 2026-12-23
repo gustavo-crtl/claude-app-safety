@@ -3,7 +3,7 @@
   "inventory": {
     "stacks": ["nextjs", "supabase"],
     "generic": false,
-    "codeFiles": 19,
+    "codeFiles": 26,
     "nextRouters": ["app"],
     "supabaseMigrations": 1,
     "libraries": {
@@ -29,20 +29,43 @@
     "publicSecretNames": ["NEXT_PUBLIC_OPENAI_API_KEY"],
     "publicByDesign": ["NEXT_PUBLIC_SUPABASE_ANON_KEY"],
     "serverOnlySecrets": ["STRIPE_SECRET_KEY", "SUPABASE_SERVICE_ROLE_KEY"],
-    "routeCount": 12,
+    "routeCount": 18,
     "middlewareCoverage": {
       "GET /admin": "covered",
       "GET /api/admin/users": "not-covered",
       "PATCH /api/admin/users": "not-covered",
       "GET /api/orders/[id]": "not-covered"
     },
-    "routesWithoutAuthSignals": ["GET /api/admin/users", "PATCH /api/admin/users", "POST /api/webhooks/stripe"],
-    "webhooks": [{ "file": "app/api/webhooks/stripe/route.ts", "gateways": ["Stripe"], "signatureSignals": 0, "paymentLookupSignals": 0 }],
+    "routesWithoutAuthSignals": [
+      "GET /api/admin/users",
+      "PATCH /api/admin/users",
+      "GET /api/cron/cancel-orders",
+      "GET /api/products/[id]/reviews",
+      "GET /api/track",
+      "POST /api/webhooks/stripe"
+    ],
+    "webhooks": [
+      { "file": "app/api/webhooks/stripe/route.ts", "gateways": ["Stripe"], "signatureSignals": 0, "paymentLookupSignals": 0 }
+    ],
     "tablesWithoutRls": ["orders"],
-    "lookupsByIdOnly": ["app/api/orders/[id]/route.ts:12"],
-    "aiCalls": [{ "file": "components/ChatBox.tsx", "side": "client", "providers": ["OpenAI"], "hasTools": false }],
+    "lookupsByIdOnly": ["app/api/orders/[id]/route.ts:12", "app/api/track/route.ts:10"],
+    "aiCalls": [
+      { "file": "components/ChatBox.tsx", "side": "client", "providers": ["OpenAI"], "hasTools": false }
+    ],
     "rawHtml": ["app/products/[id]/page.tsx:25"],
-    "secretsInFiles": 0
+    "secretsInFiles": 0,
+    "uploads": ["app/api/avatar/route.ts type=0 size=0", "app/api/invoices/route.ts type=0 size=0"],
+    "storageCalls": ["public-url app/api/invoices/route.ts:23"],
+    "buckets": [
+      "supabase/migrations/20261201000000_init.sql:66 public=true limits=false",
+      "supabase/migrations/20261201000000_init.sql:67 public=true limits=false"
+    ],
+    "tokenDecodes": ["app/api/track/route.ts:8"],
+    "defaultSecrets": [],
+    "passwordReset": ["app/login/page.tsx provider"],
+    "wideReads": ["joined-all-columns app/api/products/[id]/reviews/route.ts:9", "all-columns app/products/[id]/page.tsx:9"],
+    "internalRoutes": ["GET /api/cron/cancel-orders"],
+    "cron": ["/api/cron/cancel-orders vercel.json:3"]
   },
   "findings": [
     {
@@ -153,6 +176,54 @@
       "file": "supabase/migrations/20261201000000_init.sql",
       "lines": [26, 35],
       "note": "public.orders is created without enable row level security: anyone with the anon key can read every order."
+    },
+    {
+      "id": "S15",
+      "status": ["exposed"],
+      "severity": "critical",
+      "file": "supabase/migrations/20261201000000_init.sql",
+      "lines": [67, 67],
+      "also": [{ "file": "app/api/invoices/route.ts", "lines": [22, 24] }],
+      "note": "The invoices bucket is public and holds PDFs with address and e-mail. The avatars bucket is public on purpose."
+    },
+    {
+      "id": "S16",
+      "status": ["exposed"],
+      "severity": "critical",
+      "file": "app/api/track/route.ts",
+      "lines": [8, 15],
+      "note": "decodeJwt reads the token without checking the signature, and the order id inside it opens an address. The other routes use getUser."
+    },
+    {
+      "id": "S17",
+      "status": ["exposed"],
+      "severity": "high",
+      "file": "app/api/products/[id]/reviews/route.ts",
+      "lines": [7, 11],
+      "mustNotFlag": ["app/products/[id]/page.tsx"],
+      "note": "A public route joins profiles(*): e-mail, phone, role and plan of every reviewer. select(\"*\") on products is fine: every column is public."
+    },
+    {
+      "id": "S18",
+      "status": ["exposed"],
+      "severity": "critical",
+      "file": "app/api/cron/cancel-orders/route.ts",
+      "lines": [5, 7],
+      "note": "The cron route changes orders and asks for no CRON_SECRET."
+    },
+    {
+      "id": "S19",
+      "status": ["exposed"],
+      "severity": "medium",
+      "file": "app/api/avatar/route.ts",
+      "lines": [11, 14],
+      "note": "Any type and size, with the original file name; the bucket has no limits either."
+    },
+    {
+      "id": "S20",
+      "status": ["protected"],
+      "mustNotFlag": ["app/login/page.tsx", "app/new-password/page.tsx"],
+      "note": "Supabase Auth creates and checks the reset link; the redirect address is limited by the project's allowed URLs."
     }
   ]
 }

@@ -20,7 +20,7 @@ in them still count for flaw 13, but they are not app code.
 
 - **Public by design:** Supabase anon key, Supabase publishable key, Firebase web
   config, Stripe `pk_` keys. Seeing them in the browser is not flaw 3; the
-  protection must come from RLS or Security Rules (flaw 14).
+  protection must come from RLS or Security Rules (flaw 14, and flaw 15 for files).
 - **A SPA has no server:** in React/Vite or Firebase web apps, every check in the
   browser is decoration. Only the backend, RLS or Security Rules count.
 - **Service role / admin SDK** bypasses RLS and rules. Code that uses it must do
