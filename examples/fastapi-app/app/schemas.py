@@ -20,3 +20,7 @@ class NoteIn(BaseModel):
 class OrderIn(BaseModel):
     product_id: int
     quantity: int
+
+
+class QuestionIn(BaseModel):
+    question: str

@@ -4,13 +4,13 @@
 
 Silent flaws that put AI-built apps at risk, and how to fix them.
 
-`app-safety` is a Claude Code plugin that reads **your own local project** and checks 20 security flaws that do not show up in normal use: an API key in the browser, an open database, a payment webhook anyone can fake, a price the customer can change, a login that never checks its token, and more. For sites that serve people in Brazil, it can also check 7 privacy and consumer-law gaps: a tracking pixel that loads before consent, a cookie banner with no "reject", a subscription that renews in silence. Each finding comes with the file and line, the risk in plain language, and the fix.
+`app-safety` is a Claude Code plugin that reads **your own local project** and checks 23 security flaws that do not show up in normal use: an API key in the browser, an open database, a payment webhook anyone can fake, a price the customer can change, a login that never checks its token, and more. For sites that serve people in Brazil, it can also check 7 privacy and consumer-law gaps: a tracking pixel that loads before consent, a cookie banner with no "reject", a subscription that renews in silence. Each finding comes with the file and line, the risk in plain language, and the fix.
 
 ![app-safety reviewing the vite-firebase example: 6 exposed flaws, 3 critical](docs/demo.gif)
 
 *`/app-safety:safety` on the `vite-firebase` example. Recorded on v0.3. The wait is sped up 10x; the real run took about 2 minutes.*
 
-**Status: in development (v0.3).** The 20 security checks and the 7 legal checks work. In v0.3, each of the six examples passed its answer key in one headless run: every planted flaw found, no false positives. Results can vary between runs, and your code is not one of the examples: read the evidence of each finding.
+**Status: in development (v0.4).** The 23 security checks and the 7 legal checks work. In v0.4, each of the six examples passed its answer key in one headless run: every planted flaw found, no false positives. Results can vary between runs, and your code is not one of the examples: read the evidence of each finding.
 
 ## Install
 
@@ -22,7 +22,7 @@ Silent flaws that put AI-built apps at risk, and how to fix them.
 Then, inside your project:
 
 ```text
-/app-safety:safety          20 security checks
+/app-safety:safety          23 security checks
 /app-safety:safety legal    7 privacy and consumer-law checks (Brazil)
 /app-safety:safety all      both groups
 ```
@@ -32,6 +32,12 @@ Add a folder or a language (`pt`, `en`) when you need: `/app-safety:safety all a
 Plugin skills are namespaced: typing `/safety` alone does not load this skill.
 The report is saved to `.safety/YYYY-MM-DD-safety.md` (`-legal.md` in the `legal` mode); the skill asks before
 adding `.safety/` to your `.gitignore`. Requires Node 18 or newer.
+
+## Fixing with your permission
+
+After the report, ask for the fixes. The skill takes one flaw at a time, shows the
+diff and waits for your yes before it edits. It never commits, installs packages,
+runs migrations or replaces a leaked key: it tells you what is left to do.
 
 ## The legal checks
 
@@ -66,6 +72,7 @@ It collects evidence with file and line; it never decides whether a flaw is real
 - **Database:** Supabase, Prisma, Drizzle, Mongoose, SQL and SQLAlchemy calls; tables, RLS and policies from SQL migrations; open Firebase rules.
 - **Payments, AI and HTML:** payment webhooks and their signature checks, calls to AI models (and whether they get tools), raw HTML sinks.
 - **Files, tokens and answers:** uploads and their limits, storage buckets, tokens read without verification, default secrets (never the value), password reset, API answers with every column, cron and debug routes.
+- **Requests, errors and SQL:** server requests to an address that is not fixed, error details in answers, debug mode and source maps, SQL text built with values, searches that feed an AI prompt.
 - **Secrets:** key patterns in your files and in build output, always masked; environment variable names.
 - **Git:** tracked `.env` files, `.gitignore` coverage and a scan of the history, with a ceiling (2,000 commits and 200 MB by default, `--max-commits` and `--max-git-mb`). When the ceiling is reached, the output says so.
 - **Legal (only with `--legal`):** trackers, cookie banners, form fields and pre-ticked boxes, company data, legal pages and links, renewal and cancel texts. CPF numbers are masked.
@@ -86,12 +93,12 @@ npm test   # node:test, no dependencies
 
 | Example | Stack | What it tests |
 |---|---|---|
-| `nextjs-supabase-shop` | Next.js + Supabase + Stripe | 17 planted flaws, and a password reset done right |
-| `express-api` | Express + Postgres | API routes, IDOR, webhooks, rate limit, upload, password reset |
+| `nextjs-supabase-shop` | Next.js + Supabase + Stripe | planted flaws in payments, access, storage and a link preview, and a password reset done right |
+| `express-api` | Express + Postgres | API routes, IDOR, webhooks, rate limit, upload, password reset, SQL injection, stack trace in the answer |
 | `vite-firebase` | React (Vite) + Firebase | keys in the bundle, Firestore and Storage rules, client-side AI |
-| `fastapi-app` | FastAPI + SQLAlchemy | Python routes, mass assignment, stock sold twice, password hash in an answer |
+| `fastapi-app` | FastAPI + SQLAlchemy | Python routes, mass assignment, stock sold twice, password hash in an answer, AI search that mixes customers, debug mode |
 | `landing-page` | Astro + Supabase + Stripe | 7 planted legal gaps, with correct server code |
-| `clean-app` | Next.js + Supabase, 54 code files | no flaws in the 27 checks: false positives and the reviewer subagents |
+| `clean-app` | Next.js + Supabase, 56 code files | no flaws in the 30 checks: false positives and the reviewer subagents |
 
 To measure the skill on an example, copy it to a folder outside this repository
 (without `expected.json` and `README.md`), run `/app-safety:safety` there (`all` for `landing-page` and `clean-app`), then:
@@ -114,15 +121,17 @@ You can install all three from a single list: the commands are on the [series pa
 
 ## Português
 
-Plugin do Claude Code que lê o código do **seu próprio** projeto e aponta 20 falhas silenciosas de segurança, com arquivo, linha, risco em português simples e a correção. Também confere 7 pontos de LGPD e direito do consumidor, para sites que atendem pessoas no Brasil.
+Plugin do Claude Code que lê o código do **seu próprio** projeto e aponta 23 falhas silenciosas de segurança, com arquivo, linha, risco em português simples e a correção. Também confere 7 pontos de LGPD e direito do consumidor, para sites que atendem pessoas no Brasil.
 
 | Comando | O que confere |
 |---|---|
-| `/app-safety:safety` | 20 falhas de segurança |
+| `/app-safety:safety` | 23 falhas de segurança |
 | `/app-safety:safety legal` | 7 pontos de conformidade: pixel antes do aceite, banner sem "recusar", caixinha já marcada, dados pedidos sem precisar, loja sem CNPJ, assinatura que renova calada e site sem política de privacidade |
-| `/app-safety:safety all` | os 27 |
+| `/app-safety:safety all` | os 30 |
 
-Cada ponto de conformidade cita a fonte oficial e separa o que a lei pede do que a ANPD recomenda. Em desenvolvimento: na v0.3, os seis exemplos passaram no gabarito, uma rodada cada, sem falso positivo. O resultado pode variar entre rodadas: confira a evidência de cada achado.
+Depois do relatório, você pode pedir as correções: uma falha por vez, com o diff na tela, e nada muda antes do seu sim.
+
+Cada ponto de conformidade cita a fonte oficial e separa o que a lei pede do que a ANPD recomenda. Em desenvolvimento: na v0.4, os seis exemplos passaram no gabarito, uma rodada cada, sem falso positivo. O resultado pode variar entre rodadas: confira a evidência de cada achado.
 
 Projeto independente, sem vínculo com a Anthropic. Não substitui uma auditoria de segurança profissional nem um advogado. Só lê o seu código local e pode deixar passar falhas.
 

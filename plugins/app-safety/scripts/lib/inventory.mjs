@@ -16,11 +16,12 @@ import { collectFiles } from "./files.mjs";
 import { collectPasswordReset, collectTokens } from "./tokens.mjs";
 import { collectCron, collectWideResponses } from "./responses.mjs";
 import { collectLegal } from "./legal.mjs";
+import { collectServerRisks } from "./serverrisks.mjs";
 import { scanBuildOutputs, scanFilesForSecrets } from "./secrets.mjs";
 import { scanGit } from "./gitscan.mjs";
 
-export const INVENTORY_VERSION = 4;
-export const TOOL_VERSION = "0.3.0";
+export const INVENTORY_VERSION = 5;
+export const TOOL_VERSION = "0.4.0";
 
 function makeSourceReader(root) {
   const cache = new Map();
@@ -107,6 +108,7 @@ export function buildInventory(root, options = {}) {
     passwordReset: collectPasswordReset(files, readSource),
     responses: collectWideResponses(files, readSource),
     cron: collectCron(walked.files, readSource),
+    ...collectServerRisks(files, readSource),
     ...(options.legal ? { legal: collectLegal(files, walked.files, detection.packages, readSource) } : {}),
     secrets: {
       inFiles: scanFilesForSecrets(sideOf, walked.files, readSource),

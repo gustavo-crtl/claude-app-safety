@@ -4,7 +4,7 @@
     "stacks": ["express"],
     "generic": false,
     "codeFiles": 15,
-    "routeCount": 15,
+    "routeCount": 16,
     "libraries": {
       "payments": ["Mercado Pago"],
       "ai": ["OpenAI"],
@@ -42,7 +42,11 @@
     "passwordReset": ["routes/password.js weakRandom hostHeader savesPassword"],
     "wideReads": ["sql-all-columns routes/orders.js:10"],
     "internalRoutes": ["POST /api/debug/seed"],
-    "cron": []
+    "cron": [],
+    "outbound": [],
+    "errorDetails": ["stack server.js:28"],
+    "sqlStrings": ["template routes/reviews.js:21"],
+    "aiSearches": []
   },
   "findings": [
     {
@@ -189,6 +193,28 @@
       "file": "routes/password.js",
       "lines": [9, 23],
       "note": "Predictable token (Math.random), link with the domain of the Host header, no expiry, and the token still works after use."
+    },
+    {
+      "id": "S21",
+      "status": ["not_applicable"],
+      "note": "The server never opens an address."
+    },
+    {
+      "id": "S22",
+      "status": ["exposed"],
+      "severity": "medium",
+      "file": "server.js",
+      "lines": [26, 29],
+      "note": "The global error handler answers with the message and the stack trace."
+    },
+    {
+      "id": "S23",
+      "status": ["exposed"],
+      "severity": "critical",
+      "file": "routes/reviews.js",
+      "lines": [19, 23],
+      "mustNotFlag": ["routes/orders.js", "routes/auth.js", "routes/admin.js"],
+      "note": "The search text and the sort column go inside the SQL, in a public route."
     }
   ]
 }

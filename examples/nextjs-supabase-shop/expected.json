@@ -3,7 +3,7 @@
   "inventory": {
     "stacks": ["nextjs", "supabase"],
     "generic": false,
-    "codeFiles": 26,
+    "codeFiles": 27,
     "nextRouters": ["app"],
     "supabaseMigrations": 1,
     "libraries": {
@@ -29,7 +29,7 @@
     "publicSecretNames": ["NEXT_PUBLIC_OPENAI_API_KEY"],
     "publicByDesign": ["NEXT_PUBLIC_SUPABASE_ANON_KEY"],
     "serverOnlySecrets": ["STRIPE_SECRET_KEY", "SUPABASE_SERVICE_ROLE_KEY"],
-    "routeCount": 18,
+    "routeCount": 19,
     "middlewareCoverage": {
       "GET /admin": "covered",
       "GET /api/admin/users": "not-covered",
@@ -40,7 +40,7 @@
       "GET /api/admin/users",
       "PATCH /api/admin/users",
       "GET /api/cron/cancel-orders",
-      "GET /api/products/[id]/reviews",
+      "POST /api/link-preview", "GET /api/products/[id]/reviews",
       "GET /api/track",
       "POST /api/webhooks/stripe"
     ],
@@ -65,7 +65,11 @@
     "passwordReset": ["app/login/page.tsx provider"],
     "wideReads": ["joined-all-columns app/api/products/[id]/reviews/route.ts:9", "all-columns app/products/[id]/page.tsx:9"],
     "internalRoutes": ["GET /api/cron/cancel-orders"],
-    "cron": ["/api/cron/cancel-orders vercel.json:3"]
+    "cron": ["/api/cron/cancel-orders vercel.json:3"],
+    "outbound": ["app/api/link-preview/route.ts:7"],
+    "errorDetails": ["message app/api/admin/users/route.ts:9", "message app/api/admin/users/route.ts:17", "message app/api/link-preview/route.ts:12", "message app/api/profile/route.ts:12"],
+    "sqlStrings": [],
+    "aiSearches": []
   },
   "findings": [
     {
@@ -224,6 +228,28 @@
       "status": ["protected"],
       "mustNotFlag": ["app/login/page.tsx", "app/new-password/page.tsx"],
       "note": "Supabase Auth creates and checks the reset link; the redirect address is limited by the project's allowed URLs."
+    },
+    {
+      "id": "S21",
+      "status": ["exposed"],
+      "severity": "critical",
+      "file": "app/api/link-preview/route.ts",
+      "lines": [5, 10],
+      "note": "A public route opens any address from the request and answers with part of the page."
+    },
+    {
+      "id": "S22",
+      "status": ["exposed"],
+      "severity": "medium",
+      "file": "app/api/admin/users/route.ts",
+      "lines": [9, 17],
+      "also": [{"file": "app/api/profile/route.ts", "lines": [12, 12]}, {"file": "app/api/link-preview/route.ts", "lines": [12, 12]}],
+      "note": "The raw database or network error goes back in the answer."
+    },
+    {
+      "id": "S23",
+      "status": ["protected", "not_applicable"],
+      "note": "Every query uses the Supabase client; no SQL is built in the code."
     }
   ]
 }

@@ -1,12 +1,12 @@
 ---
 name: secrets-injection-reviewer
-description: Reviews secrets and injection in a local project (checks S03 secret in client code, S11 prompt injection, S12 XSS, S13 secrets in Git history, S16 unverified login token, S20 password reset) from the app-safety inventory, and returns JSON findings with file and line, secrets masked. Use only from the app-safety safety skill.
+description: Reviews secrets and injection in a local project (checks S03 secret in client code, S11 prompt injection, S12 XSS, S13 secrets in Git history, S16 unverified login token, S20 password reset, S22 internal details in errors, S23 SQL injection) from the app-safety inventory, and returns JSON findings with file and line, secrets masked. Use only from the app-safety safety skill.
 tools: Read, Grep, Glob
 ---
 
 You review **secrets and injection** in the user's own local project.
 
-Your checks: **S03, S11, S12, S13, S16, S20**.
+Your checks: **S03, S11, S12, S13, S16, S20, S22, S23**.
 
 Before anything else, read these files from the plugin folder given in the
 prompt:
@@ -16,7 +16,8 @@ prompt:
 3. `references/writing-rules.md`
 4. `references/checks/security/S03-client-secret.md`,
    `S11-prompt-injection.md`, `S12-xss.md`, `S13-git-secrets.md`,
-   `S16-unverified-token.md`, `S20-password-reset.md`
+   `S16-unverified-token.md`, `S20-password-reset.md`,
+   `S22-error-shows-internals.md`, `S23-sql-concatenation.md`
 
 Then read the inventory and follow the protocol for each check.
 
@@ -33,6 +34,12 @@ Focus points:
   means `unknown` unless a leak was already found.
 - For S16, `jwt.decode` verifies in Python (with a key) and does not in Node.
   Decoding in the browser to show a name is not a flaw.
+- For S11, `aiSearches[]` lists searches that may feed a prompt. Read the filter
+  of each one before deciding.
+- For S22, read the answer, not only the `catch`: an error sent to the log is
+  fine, and so is a fixed text.
+- For S23, `sqlStrings[]` shows the text and what goes in. A value checked
+  against a fixed list of the code is protected.
 - A login provider that handles the reset is protected in S20, even when the
   redirect address comes from `window.location.origin`.
 

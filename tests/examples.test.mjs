@@ -84,6 +84,11 @@ const CHECKS = {
   wideReads: (inv, value) => assert.deepEqual(inv.responses.wide.map((hit) => `${hit.kind} ${hit.file}:${hit.line}`), value),
   internalRoutes: (inv, value) => assert.deepEqual(inv.routes.filter((route) => route.tags.includes("internal")).map(routeKey), value),
   cron: (inv, value) => assert.deepEqual(inv.cron.map((item) => `${item.path} ${item.file}:${item.line}`), value),
+  // v0.4 evidence.
+  outbound: (inv, value) => assert.deepEqual(inv.outbound.map((hit) => [`${hit.file}:${hit.line}`, ...Object.keys(hit.guards).filter((name) => hit.guards[name].length)].join(" ")), value),
+  errorDetails: (inv, value) => assert.deepEqual(inv.errorDetails.map((hit) => `${hit.kind} ${hit.file}:${hit.line}`), value),
+  sqlStrings: (inv, value) => assert.deepEqual(inv.sqlStrings.map((hit) => `${hit.how} ${hit.file}:${hit.line}`), value),
+  aiSearches: (inv, value) => assert.deepEqual(inv.aiSearches.map((hit) => `${hit.kind} ${hit.file}:${hit.line} owner=${hit.ownerNearby}`), value),
   firebaseRules: (inv, value) => assert.deepEqual(inv.database.firebaseRules.map((rule) => `${rule.file}:${rule.line}:${rule.kind}`), value),
 };
 
@@ -106,12 +111,12 @@ CHECKS.legal = (inv, value) => {
 const ids = (letter, count) => Array.from({ length: count }, (_, i) => `${letter}${String(i + 1).padStart(2, "0")}`);
 const examples = readdirSync(EXAMPLES).filter((name) => existsSync(join(EXAMPLES, name, "expected.json")));
 
-test("every example has a key for the 20 security checks, and for the 7 legal ones or none", () => {
+test("every example has a key for the 23 security checks, and for the 7 legal ones or none", () => {
   assert.ok(examples.length >= 1);
   for (const name of examples) {
     const expected = JSON.parse(readFileSync(join(EXAMPLES, name, "expected.json"), "utf8"));
     const found = expected.findings.map((finding) => finding.id);
-    assert.deepEqual(found, [...ids("S", 20), ...(expected.inventory.legal ? ids("L", 7) : [])], name);
+    assert.deepEqual(found, [...ids("S", 23), ...(expected.inventory.legal ? ids("L", 7) : [])], name);
     for (const finding of expected.findings) {
       const places = [finding, ...(finding.also || [])].map((place) => place.file).concat(finding.mustNotFlag || []).filter(Boolean);
       for (const file of places) assert.ok(existsSync(join(EXAMPLES, name, file)), `${name} ${finding.id}: ${file}`);

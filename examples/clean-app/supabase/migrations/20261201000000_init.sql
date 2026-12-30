@@ -136,3 +136,24 @@ end;
 $$;
 create trigger on_auth_user_created after insert on auth.users
   for each row execute function public.handle_new_user();
+
+-- Notes of each student, searched by meaning to answer questions about them.
+create extension if not exists vector;
+create table public.notes (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users on delete cascade default auth.uid(),
+  body text not null check (char_length(body) <= 5000),
+  embedding vector(1536)
+);
+alter table public.notes enable row level security;
+create policy "Users manage own notes" on public.notes for all to authenticated
+  using (auth.uid() = user_id) with check (auth.uid() = user_id);
+
+-- security invoker: the search respects RLS, and the filter repeats the rule.
+create function public.match_notes(p_embedding vector(1536)) returns table (body text)
+language sql stable security invoker set search_path = public as $$
+  select n.body from public.notes n
+  where n.user_id = auth.uid()
+  order by n.embedding <=> p_embedding
+  limit 5;
+$$;

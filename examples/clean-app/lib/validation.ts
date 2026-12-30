@@ -19,6 +19,14 @@ export const tutorSchema = z.object({
   question: z.string().trim().min(1).max(1000),
 });
 
+export const notesQuestionSchema = z.object({
+  question: z.string().trim().min(1).max(1000),
+});
+
+export const videoLinkSchema = z.object({
+  url: z.string().url().max(300),
+});
+
 // Only the fields a user may change about themselves.
 export const profileSchema = z.object({
   fullName: z.string().trim().min(1).max(100),

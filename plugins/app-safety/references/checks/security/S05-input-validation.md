@@ -57,5 +57,5 @@ The app has no server-side input that feeds calculations or writes (static site)
 ## Do not confuse with
 
 - S04 (trusting the price) and S09 (extra fields like `role` in the body).
-- SQL built by string concatenation is injection, reported here when found in
-  `database.calls[].interpolated` (mention it in `also`), not a separate check.
+- S23 (SQL built with the value inside the text) and S21 (an address that the
+  server opens): report them there, not here.

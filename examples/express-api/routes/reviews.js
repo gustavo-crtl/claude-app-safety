@@ -15,4 +15,11 @@ router.post("/:productId", requireAuth, async (req, res) => {
   res.status(201).json({ ok: true });
 });
 
+// Search box of the reviews page.
+router.get("/", async (req, res) => {
+  const { q = "", sort = "id" } = req.query;
+  const { rows } = await pool.query(`SELECT id, product_id, text FROM reviews WHERE text ILIKE '%${q}%' ORDER BY ${sort}`);
+  res.json(rows);
+});
+
 module.exports = router;

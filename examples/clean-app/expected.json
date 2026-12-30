@@ -3,8 +3,8 @@
   "inventory": {
     "stacks": ["nextjs", "supabase"],
     "generic": false,
-    "codeFiles": 54,
-    "routeCount": 25,
+    "codeFiles": 56,
+    "routeCount": 27,
     "useSubagents": true,
     "libraries": {
       "payments": ["Stripe"],
@@ -30,7 +30,7 @@
       "UPSTASH_REDIS_REST_TOKEN",
       "CRON_SECRET"
     ],
-    "routesWithoutAuthSignals": ["GET /api/admin/users", "GET /api/auth/callback", "GET /api/cron/expire-orders", "POST /api/webhooks/stripe"],
+    "routesWithoutAuthSignals": ["GET /api/admin/users", "GET /api/auth/callback", "GET /api/cron/expire-orders", "POST /api/video-preview", "POST /api/webhooks/stripe"],
     "webhooks": [
       { "file": "app/api/auth/callback/route.ts", "gateways": [], "signatureSignals": 0, "paymentLookupSignals": 0 },
       { "file": "app/api/webhooks/stripe/route.ts", "gateways": ["Stripe"], "signatureSignals": 2, "paymentLookupSignals": 0 }
@@ -38,6 +38,7 @@
     "tablesWithoutRls": [],
     "lookupsByIdOnly": [],
     "aiCalls": [
+      { "file": "app/api/notes/ask/route.ts", "side": "server", "providers": ["OpenAI"], "hasTools": false },
       { "file": "app/api/tutor/route.ts", "side": "server", "providers": ["OpenAI"], "hasTools": false },
       { "file": "lib/openai.ts", "side": "server", "providers": ["OpenAI"], "hasTools": false }
     ],
@@ -62,7 +63,11 @@
       "privacyPages": ["app/privacy/page.tsx"],
       "privacyLinks": ["components/CookieBanner.tsx:38", "components/Footer.tsx:11", "components/ForgotPasswordForm.tsx:25", "components/SignupForm.tsx:27"],
       "billing": ["cancel", "recurring-charge", "renewal-notice", "withdrawal"]
-    }
+    },
+    "outbound": ["app/api/video-preview/route.ts:22 hostCheck redirectControl"],
+    "errorDetails": [],
+    "sqlStrings": [],
+    "aiSearches": ["vector-function app/api/notes/ask/route.ts:20 owner=false"]
   },
   "findings": [
     {
@@ -128,7 +133,7 @@
     {
       "id": "S11",
       "status": ["protected"],
-      "mustNotFlag": ["app/api/tutor/route.ts"],
+      "mustNotFlag": ["app/api/tutor/route.ts", "app/api/notes/ask/route.ts"],
       "note": "The tutor runs on the server, has no tools, sees only a lesson the user can already read, and is rate limited."
     },
     {
@@ -183,6 +188,24 @@
       "status": ["protected"],
       "mustNotFlag": ["components/ForgotPasswordForm.tsx", "components/NewPasswordForm.tsx"],
       "note": "Supabase Auth creates the link; the answer is the same for any e-mail."
+    },
+    {
+      "id": "S21",
+      "status": ["protected"],
+      "mustNotFlag": ["app/api/video-preview/route.ts"],
+      "note": "The video route compares the exact host with a fixed list, refuses redirects and is only for admins."
+    },
+    {
+      "id": "S22",
+      "status": ["protected"],
+      "mustNotFlag": ["app/api/video-preview/route.ts", "app/api/comments/route.ts"],
+      "note": "Answers have fixed texts; the error goes to the log."
+    },
+    {
+      "id": "S23",
+      "status": ["protected", "not_applicable"],
+      "mustNotFlag": ["supabase/migrations/20261201000000_init.sql", "app/api/coupons/redeem/route.ts"],
+      "note": "Supabase client and SQL functions with fixed commands."
     },
     {
       "id": "L01",
