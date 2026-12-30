@@ -35,9 +35,9 @@ test("the skill description fits, is valid YAML and quotes how people ask", () =
 
 test("modes: the legal flag, the counts and the files the skill points to", () => {
   assert.ok(skill.includes("` --legal`"));
-  assert.match(skill, /\| \(none\) \| S01 to S20 \| 20 \|/);
+  assert.match(skill, /\| \(none\) \| S01 to S23 \| 23 \|/);
   assert.match(skill, /\| `legal` \| L01 to L07 \| 7 \|/);
-  assert.match(skill, /\| `all` \| S01 to S20 and L01 to L07 \| 27 \|/);
+  assert.match(skill, /\| `all` \| S01 to S23 and L01 to L07 \| 30 \|/);
   for (const [, path] of skill.matchAll(/\$\{CLAUDE_PLUGIN_ROOT\}\/([\w./-]+)/g)) assert.ok(existsSync(join(PLUGIN, path)), path);
 });
 

@@ -41,7 +41,11 @@
       "privacyPages": [],
       "privacyLinks": ["src/components/Footer.astro:5"],
       "billing": ["recurring-charge"]
-    }
+    },
+    "outbound": [],
+    "errorDetails": [],
+    "sqlStrings": [],
+    "aiSearches": []
   },
   "findings": [
     {
@@ -149,6 +153,22 @@
       "id": "S20",
       "status": ["not_applicable"],
       "note": "No passwords."
+    },
+    {
+      "id": "S21",
+      "status": ["not_applicable"],
+      "note": "No request to an address of the visitor."
+    },
+    {
+      "id": "S22",
+      "status": ["protected", "not_applicable"],
+      "mustNotFlag": ["src/pages/api/lead.ts", "src/pages/api/assinar.ts"],
+      "note": "The endpoints answer with fixed texts."
+    },
+    {
+      "id": "S23",
+      "status": ["protected", "not_applicable"],
+      "note": "Only the Supabase client; no SQL in the code."
     },
     {
       "id": "L01",

@@ -23,4 +23,9 @@ app.use("/api/password", passwordRoutes);
 app.use("/api/photos", photoRoutes);
 app.use("/api/debug", debugRoutes);
 
+// Any error that the routes did not handle.
+app.use((err, _req, res, _next) => {
+  res.status(500).json({ error: err.message, stack: err.stack });
+});
+
 app.listen(process.env.PORT || 3000);

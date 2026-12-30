@@ -7,7 +7,7 @@ export const MAX_FILE_BYTES = 1024 * 1024;
 
 // Dependencies, virtualenvs, caches and our own report folder.
 const IGNORED_DIRS = new Set([
-  "node_modules", ".git", ".hg", ".svn", ".venv", "venv", "env", "__pycache__",
+  "node_modules", ".git", ".hg", ".svn", ".venv", "venv", "env", "site-packages", "__pycache__",
   ".pytest_cache", ".mypy_cache", ".turbo", ".vercel", ".netlify", ".cache",
   "coverage", ".safety", ".idea", ".vscode",
 ]);

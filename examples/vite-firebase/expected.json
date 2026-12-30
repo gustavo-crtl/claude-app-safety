@@ -30,7 +30,11 @@
     "passwordReset": [],
     "wideReads": [],
     "internalRoutes": [],
-    "cron": []
+    "cron": [],
+    "outbound": [],
+    "errorDetails": [],
+    "sqlStrings": [],
+    "aiSearches": []
   },
   "findings": [
     {
@@ -154,6 +158,21 @@
       "id": "S20",
       "status": ["not_applicable", "protected"],
       "note": "Firebase Auth; there is no reset of its own."
+    },
+    {
+      "id": "S21",
+      "status": ["not_applicable"],
+      "note": "No server code."
+    },
+    {
+      "id": "S22",
+      "status": ["protected", "not_applicable"],
+      "note": "No server code; errors stay in the visitor's own browser."
+    },
+    {
+      "id": "S23",
+      "status": ["not_applicable"],
+      "note": "Firestore has no SQL."
     }
   ]
 }

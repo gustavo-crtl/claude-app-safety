@@ -1,5 +1,5 @@
 ---
-description: Pre-launch review of the user's own local project. Finds 20 silent security flaws common in AI-built apps (open admin and debug routes, IDOR, API keys in the browser, client-side prices, fake payment webhooks, race conditions, mass assignment, no rate limit, prompt injection, XSS, secrets in Git, open database or storage, unverified JWT, unsafe upload and password reset) and, with "legal" or "all", 7 privacy and consumer-law gaps for Brazil (LGPD, tracking pixel and cookie banner, consent, CNPJ, subscription renewal, privacy policy). Reads code only, cites file and line, explains the fix and saves a report. Use when the user asks "is my app safe", "can I launch my app", "/safety", "falhas de segurança", "posso lançar meu app", "meu site está de acordo com a LGPD", or wants a Next.js, React/Vite, Express, Supabase, Firebase, Astro or FastAPI project checked before launch.
+description: Pre-launch review of the user's own local project. Finds 23 silent security flaws common in AI-built apps (open admin and debug routes, IDOR, API keys in the browser, client-side prices, fake payment webhooks, race conditions, mass assignment, no rate limit, prompt injection, XSS, SQL injection, SSRF, errors that leak internals, secrets in Git, open database or storage, unverified JWT, unsafe upload and password reset) and, with "legal" or "all", 7 privacy and consumer-law gaps for Brazil (LGPD, tracking pixel and cookie banner, consent, CNPJ, subscription renewal, privacy policy). Reads code only, cites file and line, explains the fix and saves a report. Use when the user asks "is my app safe", "can I launch my app", "/safety", "falhas de segurança", "posso lançar meu app", "meu site está de acordo com a LGPD", or wants a Next.js, React/Vite, Express, Supabase, Firebase, Astro or FastAPI project checked before launch.
 argument-hint: "[legal|all] [folder] [pt|en]"
 allowed-tools: Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/safety.mjs" *), PowerShell(node "${CLAUDE_PLUGIN_ROOT}/scripts/safety.mjs" *), Read, Grep, Glob, Edit(./.safety/**), Edit(./**/.safety/**)
 ---
@@ -17,9 +17,9 @@ anything and follow it for the whole answer.
 
   | Mode | Checks | Findings | Report name |
   |------|--------|----------|-------------|
-  | (none) | S01 to S20 | 20 | `safety` |
+  | (none) | S01 to S23 | 23 | `safety` |
   | `legal` | L01 to L07 | 7 | `legal` |
-  | `all` | S01 to S20 and L01 to L07 | 27 | `safety` |
+  | `all` | S01 to S23 and L01 to L07 | 30 | `safety` |
 
 - The project is the folder in `$ARGUMENTS` (ignoring the words `legal`, `all`,
   `pt` and `en`), or the current folder when there is none. Call it ROOT and use its absolute path.
@@ -33,7 +33,8 @@ anything and follow it for the whole answer.
 - The legal checks cover sites that serve people in Brazil and are **not legal
   advice**. Before judging or writing about them, read
   `${CLAUDE_PLUGIN_ROOT}/references/legal-rules.md` and follow it.
-- Do not change the project's code. Show fixes; the user can ask for them later.
+- Do not change the project's code during the review. Fixes come later, only
+  when the user asks, one at a time (section 6).
 
 ## 1. Inventory
 
@@ -62,7 +63,7 @@ Read `<ROOT>/.safety/inventory.json`. Note for the report's warnings:
 ## 2. Review the checks
 
 The checks are in `${CLAUDE_PLUGIN_ROOT}/references/checks/security/`
-(S01 to S20) and `${CLAUDE_PLUGIN_ROOT}/references/checks/legal/` (L01 to L07).
+(S01 to S23) and `${CLAUDE_PLUGIN_ROOT}/references/checks/legal/` (L01 to L07).
 Review only the ones of the chosen mode. Open the plugin's own files (checks, protocol, template) with
 the Read tool, one call per file, never with shell commands such as `cat` or a
 `for` loop: Read needs no permission prompt. The method and the status rules are in
@@ -78,8 +79,8 @@ absolute ROOT, the absolute inventory path, the plugin folder
 | Agent | Checks | Modes |
 |-------|--------|-------|
 | `app-safety:access-reviewer` | S01, S02, S08, S09, S14, S15, S17, S18 | (none), `all` |
-| `app-safety:money-input-reviewer` | S04, S05, S06, S07, S10, S19 | (none), `all` |
-| `app-safety:secrets-injection-reviewer` | S03, S11, S12, S13, S16, S20 | (none), `all` |
+| `app-safety:money-input-reviewer` | S04, S05, S06, S07, S10, S19, S21 | (none), `all` |
+| `app-safety:secrets-injection-reviewer` | S03, S11, S12, S13, S16, S20, S22, S23 | (none), `all` |
 | `app-safety:legal-reviewer` | L01, L02, L03, L04, L05, L06, L07 | `legal`, `all` |
 
 **Otherwise** (small project, or no subagent tool), review the checks
@@ -89,7 +90,7 @@ yourself, following the protocol and each check file.
 
 Before writing the report, make sure that:
 
-- there is exactly one finding per check of the mode (20, 7 or 27), in id order,
+- there is exactly one finding per check of the mode (23, 7 or 30), in id order,
   security first, each with a valid status;
 - every `exposed` and `protected` finding has a real `file` and `line` (open the
   file to confirm the line when in doubt); without proof, change it to `unknown`;
@@ -129,4 +130,33 @@ Short and in the user's language:
 7. In the security-only mode, when the project has pages for visitors: one
    sentence saying that `/app-safety:safety legal` checks LGPD and
    consumer-law points for Brazil.
-8. Offer to apply the fixes, starting with the critical ones.
+8. Offer to apply the fixes one at a time, starting with the critical ones, and
+   say that nothing changes before the user approves each one.
+
+## 6. Fix with permission
+
+Only when the user asks for it, in this conversation or later with a report in
+`.safety/`. The review never starts this step by itself.
+
+1. **Choose:** follow the user's choice. Without one, go by severity, and list
+   the order in one line. Fix only `exposed` findings; for `unknown`, first ask for
+   the missing information.
+2. **Check again:** open the cited file. When the code changed since the report and
+   the flaw is gone, say so and go to the next one.
+3. **Show, then wait:** for **one** flaw, show the change as a `diff` block with
+   every file it touches, and one sentence on what the user may notice
+   (a new variable, a migration, sessions that end). Ask whether to apply it and
+   stop. Nothing is edited before a clear yes to **this** diff. "Fix everything"
+   sets the list, not the approval: each flaw still shows its diff.
+4. **Apply** exactly the diff that was shown. When the code needs something
+   different, show the new diff and ask again.
+5. **Confirm:** read the changed lines, apply the "Protected when" section of the
+   check file, and say what was not tested. Run the project's tests only when the
+   user agrees.
+6. Go to the next flaw, or stop when the user wants.
+
+Limits: keep the change small, with no refactoring around it. Never commit,
+push, deploy, install a package or run a migration: say what is left for the
+user to do. A leaked key must be replaced by the user in the provider's
+dashboard, before the code changes. Do not edit the report; suggest a new review
+at the end.

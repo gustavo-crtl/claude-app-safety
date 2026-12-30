@@ -3,8 +3,8 @@
   "inventory": {
     "stacks": ["fastapi"],
     "generic": false,
-    "codeFiles": 11,
-    "routeCount": 10,
+    "codeFiles": 12,
+    "routeCount": 11,
     "libraries": {
       "orm": ["SQLAlchemy"],
       "rateLimit": []
@@ -14,10 +14,12 @@
       "app/routers/notes.py": "server",
       "app/schemas.py": "server"
     },
-    "serverOnlySecrets": ["DATABASE_URL", "JWT_SECRET"],
+    "serverOnlySecrets": ["DATABASE_URL", "JWT_SECRET", "OPENAI_API_KEY"],
     "publicSecretNames": [],
     "webhooks": [],
-    "aiCalls": [],
+    "aiCalls": [
+      { "file": "app/routers/ask.py", "side": "server", "providers": ["OpenAI"], "hasTools": false }
+    ],
     "rawHtml": [],
     "secretsInFiles": 0,
     "useSubagents": false,
@@ -29,7 +31,11 @@
     "passwordReset": [],
     "wideReads": ["orm-object app/routers/auth.py:33", "orm-object app/security.py:39", "orm-object app/security.py:45"],
     "internalRoutes": [],
-    "cron": []
+    "cron": [],
+    "outbound": [],
+    "errorDetails": ["debug-mode app/main.py:8"],
+    "sqlStrings": [],
+    "aiSearches": ["vector-operator app/routers/ask.py:21 owner=false"]
   },
   "findings": [
     {
@@ -102,8 +108,11 @@
     },
     {
       "id": "S11",
-      "status": ["not_applicable"],
-      "note": "No AI calls."
+      "status": ["exposed"],
+      "severity": "high",
+      "file": "app/routers/ask.py",
+      "lines": [18, 28],
+      "note": "The search that feeds the prompt goes through the notes of every user: there is no filter by owner_id."
     },
     {
       "id": "S12",
@@ -154,6 +163,25 @@
       "id": "S20",
       "status": ["not_applicable"],
       "note": "There is no password reset."
+    },
+    {
+      "id": "S21",
+      "status": ["not_applicable"],
+      "note": "The only outside request goes to OpenAI, through its library."
+    },
+    {
+      "id": "S22",
+      "status": ["exposed"],
+      "severity": "high",
+      "file": "app/main.py",
+      "lines": [8, 8],
+      "note": "debug=True fixed in the code: the framework shows the stack trace on any error. High because debug is on in the deployed app."
+    },
+    {
+      "id": "S23",
+      "status": ["protected"],
+      "mustNotFlag": ["app/routers/notes.py", "app/routers/orders.py", "app/routers/ask.py"],
+      "note": "Every query goes through SQLAlchemy, with values as parameters."
     }
   ]
 }
